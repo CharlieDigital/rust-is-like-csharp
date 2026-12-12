@@ -1,6 +1,6 @@
 # How Do I Set up Formatters & Linters?
 
-I want formatting to disappear from code review. I also want a fast warning when a change introduces a suspicious pattern. Rust and C# give us separate tools for those jobs.
+Formatting should disappear from code review, and suspicious patterns should trigger fast warnings. Rust and C# provide separate tools for those jobs.
 
 ## Format on the Command Line
 
@@ -11,7 +11,7 @@ cargo fmt --all
 cargo fmt --all -- --check
 ```
 
-The first command writes formatted files in the workspace. The second reports differences and exits unsuccessfully if formatting would change anything. I use the check in CI.
+The first command writes formatted files in the workspace. The second reports differences and exits unsuccessfully if formatting would change anything. Run the check in CI.
 
 For C#, install [CSharpier](https://csharpier.com/docs/CLI) as a local .NET tool and restore the manifest on each machine:
 

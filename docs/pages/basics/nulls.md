@@ -90,7 +90,7 @@ Console.WriteLine(display);
 
 `unwrap_or` evaluates its argument eagerly. Use `unwrap_or_else` when computing the fallback is expensive or has side effects. C#'s `??` evaluates the right side only when the left side is null.
 
-`unwrap()` is different: it panics on `None`. I reserve it for cases where failure is truly a bug, or for a small example where the value is visibly present.
+`unwrap()` is different: it panics on `None`. Reserve it for cases where failure is truly a bug, or for a small example where the value is visibly present.
 
 ## Transforming a value
 
@@ -210,7 +210,7 @@ That distinction does not arise in the same form with C# reference variables. In
 
 A missing value and a failed operation are different things. `Option<T>` tells the caller that a value may not exist; `Result<T, E>` can also explain *why* an operation failed. Read [error handling](./error-handling.md) for that distinction.
 
-You can turn an option into a result with `ok_or` or `ok_or_else` when the absence needs an error. Conversely, `Result::ok()` discards the error and returns an option. I would only discard it when the caller really does not need the reason.
+You can turn an option into a result with `ok_or` or `ok_or_else` when the absence needs an error. Conversely, `Result::ok()` discards the error and returns an option. Only discard it when the caller really does not need the reason.
 
 ## Try it
 

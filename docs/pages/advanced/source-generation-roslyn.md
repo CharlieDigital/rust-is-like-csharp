@@ -118,7 +118,7 @@ Both kinds of build-time code run as part of development and CI. Treat a macro c
 
 ## Choosing a Tool
 
-I reach for a derive when an implementation follows directly from a Rust type's fields. An attribute macro fits when the item itself needs a transformation. A build script fits generated files or native build steps whose inputs exist outside the annotated Rust item.
+Use a derive when an implementation follows directly from a Rust type's fields. An attribute macro fits when the item itself needs a transformation. A build script fits generated files or native build steps whose inputs exist outside the annotated Rust item.
 
 In C#, an incremental source generator fits code derived from declarations in the compilation. Runtime reflection remains useful when the types are only known after the application starts. Source generation moves work earlier, but it cannot discover a plugin that was not part of the build unless there is a separate runtime registration mechanism.
 

@@ -29,7 +29,7 @@ Rust rejects reassignment because the binding is immutable, not because inferenc
 
 ## Mutable bindings
 
-Add `mut` when a local needs a new value. I like that the declaration tells me which locals can change.
+Add `mut` when a local needs a new value. The declaration shows which locals can change.
 
 <CodeSplitter>
   <template #left>

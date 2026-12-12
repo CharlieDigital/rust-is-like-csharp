@@ -1,8 +1,8 @@
 # How Do I Interface with the Backend?
 
-I use OpenAPI as the contract between an HTTP service and its clients. It describes paths, parameters, request bodies, responses, and schemas in a document that generators can read.
+Use OpenAPI as the contract between an HTTP service and its clients. It describes paths, parameters, request bodies, responses, and schemas in a document that generators can read.
 
-A generated client saves us from maintaining a second copy of every response type. It does not test the server or guarantee that a deployed service matches the document.
+A generated client avoids maintaining a second copy of every response type. It does not test the server or guarantee that a deployed service matches the document.
 
 ## Define the Boundary
 

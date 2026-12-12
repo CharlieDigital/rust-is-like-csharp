@@ -221,7 +221,7 @@ A renamed enum variant is a wire contract. Keep old names readable with `#[serde
 
 ## Enums with Data
 
-Rust enums can carry different fields in each variant. Serde offers several representations, and choosing one is an API design decision. Let's use a message and a score as our running example.
+Rust enums can carry different fields in each variant. Serde offers several representations, and choosing one is an API design decision. Use a message and a score as the running example.
 
 ### Externally Tagged
 
@@ -304,7 +304,7 @@ The message is `{"type":"Message","data":"Hello"}`. The payload need not be an o
 
 Serde can also try variants without a discriminator using `#[serde(untagged)]`. That is convenient when reading an existing API, but overlapping shapes can be ambiguous. Variant order matters, and an error may be less informative than a failed explicit discriminator.
 
-I prefer an explicit tag when I control both sides. It makes the payload's intent visible and gives a client a stable way to choose a representation. Do not assume that adding a variant is harmless for every client: an exhaustive client may reject it.
+Use an explicit tag when you control both sides. It makes the payload's intent visible and gives a client a stable way to choose a representation. Do not assume that adding a variant is harmless for every client: an exhaustive client may reject it.
 
 ## Polymorphism in C#
 

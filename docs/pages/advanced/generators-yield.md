@@ -43,7 +43,7 @@ foreach (var number in Numbers()) {
 
 The closure owns `n` because of `move`. Each call advances its state. `from_fn` calls the closure again when the iterator is polled; once a closure returns `None`, write it so subsequent calls also return `None` if consumers depend on that behavior.
 
-For this particular example, I would normally write `1..=3`. `from_fn` becomes useful when the next item requires state or an API call that does not already return an iterator.
+For this particular example, you can normally write `1..=3`. `from_fn` becomes useful when the next item requires state or an API call that does not already return an iterator.
 
 ## Writing an Iterator
 
@@ -174,7 +174,7 @@ cargo run -p guide-examples --example a03_streams_generators
 
 ## Reading an Iterator Signature
 
-The associated `Item` type tells us what `next` produces. `Iterator<Item = String>` owns each returned string. `Iterator<Item = &str>` instead yields borrowed text, so the source data must live long enough for those references to remain valid.
+The associated `Item` type shows what `next` produces. `Iterator<Item = String>` owns each returned string. `Iterator<Item = &str>` instead yields borrowed text, so the source data must live long enough for those references to remain valid.
 
 An `impl Iterator<Item = T>` return type hides the concrete chain of adapters from callers while keeping static dispatch. If a function must return different iterator types from different branches, an enum or a boxed trait object can provide a common return type.
 

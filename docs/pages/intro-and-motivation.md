@@ -4,15 +4,15 @@
 This guide is AI-translated from the human-written [TypeScript is Like C#](https://typescript-is-like-csharp.chrlschn.dev/). Its [git history](https://github.com/CharlieDigital/typescript-is-like-csharp/commits/main/) shows the original guide was written by hand. This edition is a **learning resource for humans**, and its comparisons are meant to be read and questioned.
 :::
 
-I like Rust. Its type system catches mistakes before a program runs, its enums carry data, and `Option` and `Result` make absence and failure visible. It also produces native programs with predictable memory management.
+Rust has a lot to offer. Its type system catches mistakes before a program runs, its enums carry data, and `Option` and `Result` make absence and failure visible. It also produces native programs with predictable memory management.
 
 So why write a guide to C# for Rust developers? Because different constraints make different tools attractive. A service that spends most of its time moving records between a database and HTTP clients has a different job from a low-latency engine or a device driver.
 
-C# and .NET are worth knowing for that first kind of work. I can usually get a business API running quickly, keep the code straightforward, and use a large collection of first-party libraries. Rust remains an excellent choice when control over resources or compile-time concurrency guarantees is the point.
+C# and .NET are worth knowing for that first kind of work. You can usually get a business API running quickly, keep the code straightforward, and use a large collection of first-party libraries. Rust remains an excellent choice when control over resources or compile-time concurrency guarantees is the point.
 
 ## A familiar starting point
 
-Both languages give names and types to values, infer local types, and support expressions that return values. Let's start with a small example:
+Both languages give names and types to values, infer local types, and support expressions that return values. Start with a small example:
 
 <CodeSplitter>
   <template #left>
@@ -64,7 +64,7 @@ var display = name ?? "Unknown";
 Rust has no `null`. Use `Option<T>` and handle `Some` and `None` explicitly; see [Option vs Nulls](./basics/nulls.md). C# nullable reference annotations produce compiler warnings, while Rust requires the option to be handled before using its contents.
 :::
 
-C# also has nullable value types, pattern matching, and records. The shapes are familiar even when the underlying rules differ. We will spend time on those differences rather than pretending the syntax is the whole story.
+C# also has nullable value types, pattern matching, and records. The shapes are familiar even when the underlying rules differ. This guide covers those differences rather than pretending the syntax is the whole story.
 
 ## The everyday feedback loop
 
@@ -100,7 +100,7 @@ These results compare specific applications and settings, not the maximum speed 
 
 ## What this guide covers
 
-We will compare syntax side by side, then build up to web APIs, data access, testing, and concurrency. Rust stays on the left of each comparison and C# stays on the right.
+This guide compares syntax side by side, then builds up to web APIs, data access, testing, and concurrency. Rust stays on the left of each comparison and C# stays on the right.
 
 The comparisons favor practical backend work. They also call out where translating a C# pattern literally would make awkward Rust, or where a familiar Rust guarantee does not have a direct C# equivalent.
 
@@ -112,7 +112,7 @@ A short snippet isolates one idea; it is not a complete application. The compani
 
 When an example uses a third-party package, the surrounding text should make that dependency clear. Framework behavior and benchmark results can change, so check the linked documentation when you use a feature in production.
 
-I hope the comparisons give you a useful second vocabulary. You do not need to stop writing Rust to find a place for C# in your toolbox.
+The comparisons offer a useful second vocabulary. You do not need to stop writing Rust to find a place for C# in your toolbox.
 
 ## Where Rust still stands out
 
@@ -120,13 +120,13 @@ Rust's ownership model is more than a hurdle to clear. It makes the relationship
 
 The compiler rejects data races in safe Rust when types respect the `Send` and `Sync` rules. C# has useful primitives for concurrent code, but shared mutable objects require care from the programmer. Garbage collection prevents a class of lifetime errors; it does not make a data race impossible.
 
-Rust's `match` checks enum cases exhaustively, and a `Result` value makes recoverable failure visible in a function signature. C# has pattern matching and exceptions, but a method signature does not list the exceptions it can throw. We will look at both approaches in [error handling](./basics/error-handling.md).
+Rust's `match` checks enum cases exhaustively, and a `Result` value makes recoverable failure visible in a function signature. C# has pattern matching and exceptions, but a method signature does not list the exceptions it can throw. See both approaches in [error handling](./basics/error-handling.md).
 
 A native Rust binary can also be a convenient deployment unit. External system libraries and deployment targets still matter, so a single binary is not automatic for every project. .NET supports several deployment modes, including self-contained applications and Native AOT, each with its own tradeoffs.
 
 ## Where C# can save time
 
-For a request handler that validates input, loads a row, and saves a change, the details of ownership may not be the interesting part of the problem. C#'s managed objects let us concentrate on the business rules, though we still need to watch allocations on hot paths.
+For a request handler that validates input, loads a row, and saves a change, the details of ownership may not be the interesting part of the problem. C#'s managed objects let you concentrate on the business rules, though you still need to watch allocations on hot paths.
 
 The ASP.NET Core and EF Core tooling also share conventions and documentation. That does not eliminate decisions about schema design, transactions, authentication, or deployment. It does mean a team can start with an integrated set of defaults.
 
@@ -142,6 +142,6 @@ The examples use current language features where they make the comparison cleare
 
 ## A fair comparison
 
-No language removes the need to review code and run tests. Rust's compiler cannot prove a business rule is correct, and C#'s managed runtime cannot tell us whether a query updates the intended customer.
+No language removes the need to review code and run tests. Rust's compiler cannot prove a business rule is correct, and C#'s managed runtime cannot show whether a query updates the intended customer.
 
-We can compare what each tool checks, what each runtime does, and how quickly a team gets useful feedback. Those are more useful questions than picking a winner before we know the workload.
+You can compare what each tool checks, what each runtime does, and how quickly a team gets useful feedback. Those are more useful questions than picking a winner before knowing the workload.

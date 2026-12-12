@@ -111,7 +111,7 @@ Console.WriteLine(greet("Ada"));
   </template>
 </CodeSplitter>
 
-Each Rust closure expression has its own anonymous concrete type. The compiler knows that type, even though we cannot write its name in a function signature. Use a generic bound or a trait object when accepting one from a caller.
+Each Rust closure expression has its own anonymous concrete type. The compiler knows that type, even though you cannot write its name in a function signature. Use a generic bound or a trait object when accepting one from a caller.
 
 ### Capturing the Environment
 

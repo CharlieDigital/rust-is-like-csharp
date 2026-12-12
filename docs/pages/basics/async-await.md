@@ -1,10 +1,10 @@
 # async/await
 
-Rust and C# both let us suspend work while an operation waits. Their starting points differ: a Rust future needs to be polled; calling a typical C# async method starts it immediately.
+Rust and C# both can suspend work while an operation waits. Their starting points differ: a Rust future needs to be polled; calling a typical C# async method starts it immediately.
 
 ## A future is lazy
 
-Calling an `async fn` creates a future. Nothing in its body runs until an executor polls it, usually because we `.await` it. C# runs an async method synchronously until its first incomplete await.
+Calling an `async fn` creates a future. Nothing in its body runs until an executor polls it, usually when you `.await` it. C# runs an async method synchronously until its first incomplete await.
 
 <CodeSplitter>
   <template #left>

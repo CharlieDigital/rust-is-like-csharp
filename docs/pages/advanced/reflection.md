@@ -8,7 +8,7 @@ Rust has **no built-in runtime reflection** comparable to `System.Reflection`. `
 
 ## Type Identity
 
-Let's start with the narrow feature Rust does have. `Any` supports testing a concrete type and attempting a downcast. In C#, `GetType()` returns a `Type` with much richer metadata.
+Start with the narrow feature Rust does have. `Any` supports testing a concrete type and attempting a downcast. In C#, `GetType()` returns a `Type` with much richer metadata.
 
 <CodeSplitter>
   <template #left>
@@ -40,7 +40,7 @@ void PrintString(object value) {
 
 `Any` applies to `'static` types, so a value containing a non-static borrowed reference generally cannot be used through `Any`. The borrowed reference to the `Any` value itself does not have to be `'static`.
 
-A failed downcast returns `None`; it does not tell us which fields the value has. Prefer a trait when the caller needs a known behavior. Repeated downcasts through a long list of types are often a sign that an enum or a trait would make the design clearer.
+A failed downcast returns `None`; it does not reveal which fields the value has. Prefer a trait when the caller needs a known behavior. Repeated downcasts through a long list of types are often a sign that an enum or a trait would make the design clearer.
 
 ## `TypeId`
 

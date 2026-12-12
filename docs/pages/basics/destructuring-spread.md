@@ -2,7 +2,7 @@
 
 Rust patterns pull values apart in `let` bindings, function arguments, loops, and `match` arms. C# has deconstruction and patterns too, though the ownership rules make some Rust examples behave differently.
 
-Let's start with the parts before we put things back together.
+Start with the parts before putting things back together.
 
 ## Tuples
 
@@ -29,7 +29,7 @@ Console.WriteLine($"{name}: {age}");
   </template>
 </CodeSplitter>
 
-The Rust tuple above contains a borrowed string slice and an integer. Both are `Copy`, so destructuring it leaves `contact` usable. A tuple containing a `String` behaves differently if we bind that field by value.
+The Rust tuple above contains a borrowed string slice and an integer. Both are `Copy`, so destructuring it leaves `contact` usable. A tuple containing a `String` behaves differently if you bind that field by value.
 
 Use `_` when you don't need a position. Unlike a name beginning with an underscore, `_` doesn't bind the value.
 
@@ -50,7 +50,7 @@ assert_eq!((first, last), (10, 40));
 
 ## Structs
 
-A struct pattern names the fields it extracts. Field order does not matter. `..` ignores all fields we don't list.
+A struct pattern names the fields it extracts. Field order does not matter. `..` ignores all unlisted fields.
 
 <CodeSplitter>
   <template #left>

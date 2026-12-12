@@ -1,6 +1,6 @@
 # Match vs Switch Expression
 
-Rust's `match` and C#'s switch expression both choose an arm and produce a value. I reach for them when the shape of the input tells me which result to build.
+Rust's `match` and C#'s switch expression both choose an arm and produce a value. Use them when the shape of the input determines which result to build.
 
 ## A Value From Every Arm
 

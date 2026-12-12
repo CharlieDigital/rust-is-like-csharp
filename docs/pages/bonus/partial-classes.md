@@ -1,6 +1,6 @@
 # Partial Classes
 
-C# can split a `partial` class across declarations. The compiler combines them into one type. I see this most often when generated code and handwritten code need to share a type.
+C# can split a `partial` class across declarations. The compiler combines them into one type. This is common when generated code and handwritten code need to share a type.
 
 ::: tip Idiomatic Rust: split behavior, not fields
 Rust cannot split a struct's fields across files. Declare the entire struct once, then organize its behavior in multiple `impl` blocks. Those blocks can live in different modules of the same crate.

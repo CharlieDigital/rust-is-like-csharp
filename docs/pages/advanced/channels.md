@@ -2,7 +2,7 @@
 
 [`System.Threading.Channels`](https://learn.microsoft.com/en-us/dotnet/core/extensions/channels) gives .NET a typed producer-consumer queue. Tokio's [`mpsc`](https://docs.rs/tokio/latest/tokio/sync/mpsc/) channel fills the same role for async Rust: many producers send values to one receiver.
 
-I use a bounded channel when I want the consumer's capacity to put a brake on producers. If the queue fills, an async send waits until there is room. That wait is *backpressure*, and it is a useful part of the design rather than an error.
+Use a bounded channel when you want the consumer's capacity to put a brake on producers. If the queue fills, an async send waits until there is room. That wait is *backpressure*, and it is a useful part of the design rather than an error.
 
 ## A Bounded Queue
 
@@ -52,7 +52,7 @@ The C# snippet needs `using System.Threading.Channels;`. The Rust snippet runs i
 
 The end-of-stream contract is different. In C#, a writer calls `Complete()` or `TryComplete()`. In Rust, `recv().await` returns `None` once *all* senders have been dropped and the buffer has been drained.
 
-The sender moves into the task. When that task finishes, its sender drops. If I keep another clone in the original scope, the receiver cannot infer that the work is done and it keeps waiting.
+The sender moves into the task. When that task finishes, its sender drops. If you keep another clone in the original scope, the receiver cannot infer that the work is done and it keeps waiting.
 
 ::: warning Handle errors at the boundary
 The snippets use `unwrap()` to keep the comparison short. `send` returns an error when the receiver is gone. In an application, decide whether that means cancellation, a failed worker, or a condition to report. A successful send means the value entered the channel, not that the receiver processed it.
@@ -158,7 +158,7 @@ Ordering is per channel send, not a promise that transcript work finishes before
 
 ## More Than One Flavor
 
-Tokio has several channel types because a queue is not always the contract we want:
+Tokio has several channel types because a queue is not always the desired contract:
 
 - `mpsc`: each message goes to the one receiver. Use it for a work stream with one owner.
 - `broadcast`: each active subscriber can receive each message. A slow subscriber can lag behind the bounded buffer and receives a lag error; handle that error rather than assuming delivery.
@@ -200,7 +200,7 @@ This example returns `None` both when the worker is gone and when it drops the r
 
 ## Cancellation and Shutdown
 
-Dropping a receiver prevents further sends. In a service, I make shutdown explicit: stop accepting new work, wait for producers, let the receiver drain, and await the consumer task. If shutdown must be immediate, cancel the tasks and decide what to do with items still in the queue.
+Dropping a receiver prevents further sends. In a service, make shutdown explicit: stop accepting new work, wait for producers, let the receiver drain, and await the consumer task. If shutdown must be immediate, cancel the tasks and decide what to do with items still in the queue.
 
 A bounded buffer limits the number of queued *items*, not necessarily the number of bytes. If messages contain large payloads, a small capacity can still use more memory than expected. Measure the size and workload before picking a capacity.
 
@@ -230,7 +230,7 @@ The receiver closing does not tell the producer *why* it closed. Use a separate 
 
 ## Choosing Capacity
 
-I start with a small bounded queue and look at how long producers wait. A consistently full queue can mean the consumer is slower than the producers. A large queue may hide that mismatch for a while, but it cannot fix it.
+Start with a small bounded queue and look at how long producers wait. A consistently full queue can mean the consumer is slower than the producers. A large queue may hide that mismatch for a while, but it cannot fix it.
 
 An unbounded queue removes the wait for capacity, which can be convenient for small, predictable bursts. It also gives a fast producer room to use up memory if the consumer falls behind. That trade-off deserves an explicit decision.
 

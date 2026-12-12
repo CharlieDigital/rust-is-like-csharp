@@ -1,6 +1,6 @@
 # Getting Started
 
-Let's install the tools and run one small program in each language. The examples use the same versions as this repository so that a command you copy here has a predictable starting point.
+Install the tools and run one small program in each language. The examples use the same versions as this repository so that a command you copy here has a predictable starting point.
 
 ## Install the toolchains
 

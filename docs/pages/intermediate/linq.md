@@ -1,6 +1,6 @@
 # Iterators vs LINQ
 
-I use iterator chains for the same kind of collection work that I reach for LINQ to do in C#. Both let us describe a sequence of operations without writing the loop ourselves.
+Rust iterator chains and C# LINQ describe a sequence of collection operations without an explicit loop.
 
 ## Borrowing a sequence
 

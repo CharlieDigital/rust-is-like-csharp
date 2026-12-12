@@ -1,6 +1,6 @@
 # Tuples
 
-A tuple groups a fixed number of values, possibly of different types. I use one for a small local result; a named struct reads better once the fields have a life of their own.
+A tuple groups a fixed number of values, possibly of different types. Use one for a small local result; a named struct reads better once the fields have a life of their own.
 
 ## Creating and accessing
 

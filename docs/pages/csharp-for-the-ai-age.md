@@ -1,10 +1,10 @@
 # C# for the AI Age
 
-If an agent can write Rust and C#, does the choice of language still matter? I think it does, but not because an agent makes Rust's strengths disappear.
+If an agent can write Rust and C#, does the choice of language still matter? It does: an agent does not make Rust's strengths disappear.
 
 Rust already has strong static typing, algebraic enums, `Option`, `Result`, procedural macros, and compile-time memory and concurrency safety. Those features give humans and agents useful feedback. C# brings a different combination: a quick build loop, managed memory, a large platform, and tools that make common backend work pleasant.
 
-The interesting question is how quickly a team can write, verify, review, and operate a change. Let's compare those loops without pretending that either compiler can verify a business requirement.
+The interesting question is how quickly a team can write, verify, review, and operate a change. Compare those loops without pretending that either compiler can verify a business requirement.
 
 ## Human Review is Still Useful
 
@@ -48,9 +48,9 @@ For a fixed set of alternatives with data, use a Rust enum and an exhaustive `ma
 
 ## The Agentic Inner Loop
 
-The inner loop is the time between making a change and getting useful feedback. An agent can run commands faster than I can type them, but it still waits for the compiler, tests, and services. Faster feedback gives it more chances to correct a mistake within a given time.
+The inner loop is the time between making a change and getting useful feedback. An agent can run commands faster than a person can type them, but it still waits for the compiler, tests, and services. Faster feedback gives it more chances to correct a mistake within a given time.
 
-I think of the loop in three steps. A type check and lint pass catch many local mistakes. A build checks the complete compilation path. Tests and a running application check behavior that types alone cannot express.
+The loop has three steps. A type check and lint pass catch many local mistakes. A build checks the complete compilation path. Tests and a running application check behavior that types alone cannot express.
 
 ### Both languages have useful types
 
@@ -89,13 +89,13 @@ A clean Cargo build normally compiles dependency crates from source. Code genera
 
 NuGet typically restores precompiled `.dll` assemblies. `dotnet build` compiles application code to intermediate language (IL), and incremental builds can avoid repeating work. The runtime then compiles IL for execution, unless a deployment uses a different compilation mode such as Native AOT.
 
-I would measure both clean and incremental builds for the actual repository. Machine speed, network access, dependency caches, generated code, and the size of the change all affect the result. A single timing from a laptop is not a language law.
+Measure both clean and incremental builds for the actual repository. Machine speed, network access, dependency caches, generated code, and the size of the change all affect the result. A single timing from a laptop is not a language law.
 
 For an agent working on a CRUD endpoint, avoiding a long build after each revision can make a real difference. On the other hand, a Rust check that catches an ownership bug before deployment is valuable feedback even when it takes longer.
 
 ### Tests still matter
 
-A fast compile lets us find syntax and type errors early. It does not tell us that a migration preserved data, that authorization uses the right policy, or that a query returns the right rows.
+A fast compile helps you find syntax and type errors early. It does not show that a migration preserved data, that authorization uses the right policy, or that a query returns the right rows.
 
 Run a focused test while iterating, then broaden the checks before merging. Agents are good at running these commands, but only if the repository makes the commands and expected services clear.
 
@@ -135,7 +135,7 @@ The useful agent loop is straightforward: write code, run the analyzer, read the
 
 C# source generators use Roslyn to add source during compilation. They can reduce repetitive code for logging, serialization, and other patterns. Generated code is still code that needs a contract and tests.
 
-Rust has powerful procedural macros for deriving implementations and transforming syntax. They run at compile time and are central to many Rust libraries. I would not present source generation as a capability unique to C#.
+Rust has powerful procedural macros for deriving implementations and transforming syntax. They run at compile time and are central to many Rust libraries. Source generation is not unique to C#.
 
 ::: tip Idiomatic Rust: Derive or use a macro
 When repetitive implementation follows a Rust type, a derive macro can generate it at compile time. Prefer the language's traits and macros over trying to reproduce a C# partial class.
@@ -165,7 +165,7 @@ Cargo and NuGet both have lock or resolution mechanisms and automated update too
 
 ## Performance, Capacity, and Throughput
 
-C# can be fast enough for a lot of backend work. Rust also has excellent throughput and often gives tighter control over allocations and tail latency. The outcome depends on the workload and implementation, so let's look at a concrete comparison.
+C# can be fast enough for a lot of backend work. Rust also has excellent throughput and often gives tighter control over allocations and tail latency. The outcome depends on the workload and implementation, so consider a concrete comparison.
 
 ![HttpArena language comparison, November 27, 2026 snapshot](../assets/http-arena-language-comparison.png)
 
@@ -277,7 +277,7 @@ An agent can draft the migration and its tests. A human who understands the data
 
 Performance is only one part of operating a service. A team also pays for builds, code review, incident response, upgrades, onboarding, and the time needed to change business rules.
 
-For a data-heavy API, I would start by asking how the team will model transactions and test migrations. If C# and EF Core remove routine wiring, that time can go into the actual product. If Rust's ownership or latency profile is a requirement, those benefits can justify a longer build loop.
+For a data-heavy API, start by asking how the team will model transactions and test migrations. If C# and EF Core remove routine wiring, that time can go into the actual product. If Rust's ownership or latency profile is a requirement, those benefits can justify a longer build loop.
 
 Do not turn this into a rule that one language must own every service. A Rust data plane and a C# business API can communicate over a well-defined protocol. That does add operational boundaries, so split them when the benefit is real.
 
@@ -293,7 +293,7 @@ Keep secrets out of prompts, logs, and test fixtures. Give automated tools only 
 
 ## Choosing for the Work
 
-For systems programming, a small native binary, or a service with strict latency and memory requirements, I would take Rust's control and compiler checks seriously. It is already a strong choice for agent-assisted work.
+For systems programming, a small native binary, or a service with strict latency and memory requirements, Rust's control and compiler checks deserve serious consideration. It is already a strong choice for agent-assisted work.
 
 For an application dominated by CRUD, a fast incremental build, managed object model, and first-party web and data tooling can make C# attractive. The balance depends on the team and the workload, not on which language an agent can type fastest.
 

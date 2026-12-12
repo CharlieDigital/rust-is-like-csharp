@@ -1,6 +1,6 @@
 # Collections
 
-I reach for a vector first, then choose a more specific collection when access patterns demand it.
+Start with a vector, then choose a more specific collection when access patterns demand it.
 
 ## Grow a list
 
@@ -133,7 +133,7 @@ counts["Ada"] = count + 1;
   </template>
 </CodeSplitter>
 
-`entry` lets us insert or update through one handle.
+`entry` supports insertion or updates through one handle.
 
 ## Keep unique values
 

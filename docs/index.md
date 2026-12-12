@@ -14,10 +14,10 @@ hero:
       text: Intro and Motivation
       link: /pages/intro-and-motivation
     - theme: alt
-      text: Show me the Basics
+      text: Start with the Basics
       link: /pages/basics/variables
     - theme: alt
-      text: Let's Deep Dive!
+      text: Deep Dive
       link: /pages/intermediate/databases-and-orms
 
 features:

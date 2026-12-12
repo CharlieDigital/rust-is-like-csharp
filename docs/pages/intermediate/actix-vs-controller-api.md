@@ -355,8 +355,8 @@ The 2026-12-11 HTTP/1.1 measurements below compare Actix with Carter, not the co
 
 | Latency 10K metric | Actix | Carter |
 | --- | ---: | ---: |
-| Average | 74.7 us | 108.3 us |
-| p99 | 107.0 us | 118.0 us |
+| Average | 74.7 µs | 108.3 µs |
+| p99 | 107.0 µs | 118.0 µs |
 | CPU | 26.6% | 113.7% |
 | Memory | 300 MiB | 145 MiB |
 

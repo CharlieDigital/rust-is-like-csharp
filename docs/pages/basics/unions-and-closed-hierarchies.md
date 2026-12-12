@@ -1,6 +1,6 @@
 # Unions and Closed Hierarchies
 
-Rust's `enum` has been a closed discriminated union since Rust 1.0. Each variant can carry data, and `match` checks that we handle the possibilities. If you already use `Option` and `Result`, you've been using this feature all along.
+Rust's `enum` has been a closed discriminated union since Rust 1.0. Each variant can carry data, and `match` checks that you handle the possibilities. If you already use `Option` and `Result`, you've been using this feature all along.
 
 C# 15 adds [union types and closed hierarchies](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15) to the language. They solve related problems, but the syntax and runtime representation are not identical.
 
@@ -10,7 +10,7 @@ C# 15 unions and closed hierarchies were preview features in early .NET 11 SDKs.
 
 ## Variants with Data
 
-A Rust enum can mix unit, tuple, and struct variants. The variant name is part of the pattern, so we can tell which payload is present.
+A Rust enum can mix unit, tuple, and struct variants. The variant name is part of the pattern, so you can tell which payload is present.
 
 <CodeSplitter>
   <template #left>
@@ -120,7 +120,7 @@ The second `Cat` arm handles cats that fail the guard. Arm order matters: the fi
 
 ## `Option<T>`
 
-Rust represents an optional value as `Option<T>`, with `Some(T)` and `None`. The compiler requires us to account for absence before using the inner value.
+Rust represents an optional value as `Option<T>`, with `Some(T)` and `None`. The compiler requires you to account for absence before using the inner value.
 
 <CodeSplitter>
   <template #left>

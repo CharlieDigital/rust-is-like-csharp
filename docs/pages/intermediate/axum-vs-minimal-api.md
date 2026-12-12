@@ -210,7 +210,7 @@ On 2026-12-11 the HTTP/1.1 composite was 2,658 for Axum and 2,384 for ASP.NET Mi
 
 ## A request from start to finish
 
-Let's send a candidate to the application. The router nests a candidate router at `/candidates`, then applies the module middleware to that router.
+Send a candidate to the application. The router nests a candidate router at `/candidates`, then applies the module middleware to that router.
 
 ```http
 POST /candidates HTTP/1.1
@@ -333,8 +333,8 @@ The 2026-12-11 HTTP/1.1 results give useful context for the composite above. Thr
 
 | Latency 10K metric | Axum | Minimal |
 | --- | ---: | ---: |
-| Average | 71.0 us | 122.9 us |
-| p99 | 102.0 us | 130.0 us |
+| Average | 71.0 µs | 122.9 µs |
+| p99 | 102.0 µs | 130.0 µs |
 | CPU | 22.7% | 95.1% |
 | Memory | 82 MiB | 164 MiB |
 

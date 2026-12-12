@@ -1,10 +1,10 @@
 # Generics
 
-Generics let us write code once while keeping the compiler aware of the concrete types involved. Both Rust and C# use type parameters and constraints, but they make different choices about how that code runs.
+Generics let you write code once while keeping the compiler aware of the concrete types involved. Both Rust and C# use type parameters and constraints, but they make different choices about how that code runs.
 
 ## Generic Types
 
-Let's start with a container. Rust's standard library already has `Box<T>`, so I'll call this one `Holder<T>` instead.
+Start with a container. Rust's standard library already has `Box<T>`, so this example uses `Holder<T>` instead.
 
 <CodeSplitter>
   <template #left>
@@ -45,7 +45,7 @@ impl<T> Holder<T> {
 }
 ```
 
-The returned reference borrows from the holder. It does not copy or move the value out. We can also write an implementation for a particular instantiation, such as `impl Holder<String>`.
+The returned reference borrows from the holder. It does not copy or move the value out. You can also write an implementation for a particular instantiation, such as `impl Holder<String>`.
 
 ## Bounds
 
