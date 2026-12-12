@@ -37,7 +37,7 @@ export default defineConfig({
     ],
   ],
   themeConfig: {
-    logo: "/csharp-logo.png",
+    logo: "/favicon.svg",
 
     nav: [
       { text: "Home", link: "/" },

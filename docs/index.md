@@ -6,8 +6,8 @@ hero:
   name: "Rust is Like C#"
   text: "A Backend Guide"
   image:
-    src: /csharp-logo.png
-    alt: C# logo
+    src: /favicon.svg
+    alt: Rust and C# logos
   tagline: If you already know Rust, learning C# is easier than you think!  This guide maps modern Rust (Cargo, Tokio, Serde, Axum, Actix Web, SQLx) to C# 15 and .NET 11.
   actions:
     - theme: brand
