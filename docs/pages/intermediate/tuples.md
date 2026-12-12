@@ -1,6 +1,10 @@
 # Tuples
 
-A tuple groups a fixed number of values, possibly of different types. Use one for a small local result; a named struct reads better once the fields have a life of their own.
+A tuple groups a fixed number of values, possibly of different types, into one value. Rust tuples use positional, unnamed fields such as `.0` and `.1`, and can be destructured into local bindings. A tuple struct also has positional fields, but gives the type a distinct name. These values are stored inline, often on the stack, without an allocation just for the tuple; their elements can still own heap data.
+
+C# tuples use the struct-based `ValueTuple` types and also support destructuring. Their fields can have names, as in `(string Name, int Age)`, so a method can return a small result whose field names appear to callers and in IDE IntelliSense. The names are carried in metadata for C# tooling, while the underlying fields remain positional.
+
+Use a tuple for a small, short-lived grouping or a return value. In Rust, a named struct often reads better when each field needs a durable name; a tuple struct is useful when a distinct type matters more than field names.
 
 ## Creating and accessing
 

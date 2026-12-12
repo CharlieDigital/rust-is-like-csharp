@@ -1,6 +1,12 @@
 # Extension Traits and Methods
 
-C# can add extension members that look like instance members at a call site. Rust gets a similar call syntax by defining a trait and implementing it for a type.
+C# **extension methods** let you add familiar method-call syntax to a type without changing its source. They are handy for types from the standard library or a third-party package. Traditional extensions are static methods with a `this` receiver; callers bring their namespace into scope to use them.
+
+C# 14 introduced [extension blocks](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/extension), which also work in C# 15. An `extension(T)` block can declare methods and properties that appear as instance or static members of the extended type. These are still extensions, not changes to the original type.
+
+::: tip Idiomatic Rust: Use an extension trait
+Define a local trait, implement it for the foreign type, and bring that trait into scope at the call site. Rust's orphan rules prevent an implementation when both the trait and the type are foreign, so a local trait supplies the required home. Traits add methods, not C#-style extension properties; use a method for that behavior.
+:::
 
 ## A first extension trait
 

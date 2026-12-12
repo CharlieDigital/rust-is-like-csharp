@@ -1,6 +1,14 @@
 # Types
 
-Rust and C# check types at compile time, but their built-in types do not all have the same representation. The differences matter at API and storage boundaries.
+Rust's primitive types make representation explicit: `i32` and `u64` have fixed integer widths, `f64` is a floating-point type, and `usize` has the target pointer width. Values have value semantics and are stored inline by default; a local value may live on the stack, but its location depends on how it is used. Rust checks types at compile time and generally does not retain CLR-style runtime metadata for reflection.
+
+C# runs on the CLR and distinguishes value types, including `int` and custom `struct`s, from reference types such as `class` instances. A value can also live inside a heap object or be boxed, so its type alone does not dictate its location. For financial calculations, C# `decimal` offers base-10 arithmetic; Rust needs a library or a scaled integer for comparable work.
+
+C# retains runtime type metadata and provides `object` for values of any type and `dynamic` for operations resolved at runtime. Rust instead usually expresses shared behavior through generics or traits.
+
+::: tip Idiomatic Rust: use traits for shared behavior
+Define a trait and accept `impl Trait` when an API needs behavior from different types.
+:::
 
 ## Integers
 

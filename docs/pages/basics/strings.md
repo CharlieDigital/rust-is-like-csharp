@@ -1,6 +1,10 @@
 # Strings
 
-Rust strings are UTF-8. C# strings are immutable sequences of UTF-16 code units. That difference changes what length and indexing mean.
+Rust stores text as UTF-8 and separates an owned, growable `String` from a borrowed string slice, `&str`. A slice can refer to all or part of a string without taking ownership. Since UTF-8 code points can occupy different numbers of bytes, Rust does not allow direct integer indexing into a string; choose byte, character, or slice operations according to the task.
+
+C# `string` is an immutable reference type whose text is stored as UTF-16 code units on the managed heap. Indexing returns a `char`, one code unit, which is not necessarily a complete Unicode character. `ReadOnlySpan<char>` can view a range of text without allocating a new string, while a `"..."u8` literal supplies UTF-8 bytes when an API needs that encoding.
+
+Lengths and positions therefore need care when text crosses a language or API boundary. Neither a UTF-8 byte nor a UTF-16 code unit necessarily corresponds to a character a reader sees.
 
 ## Owned and borrowed
 

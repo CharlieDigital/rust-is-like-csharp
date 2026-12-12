@@ -1,6 +1,12 @@
 # Option vs Nulls
 
-Rust has no `null` value. When a value might be absent, Rust puts that possibility in its type with `Option<T>`. C# has nullable value types and nullable reference annotations; they look similar at the call site, but the compiler rules differ.
+Rust references cannot be `null`, and safe code cannot dereference a null raw pointer. A function that might not find a value can return `Option<T>`, an enum with `Some(T)` and `None` variants. The compiler requires code to account for absence before accessing the contained value, whether through a `match`, a default, or another `Option` method.
+
+C# has a longer history with `null` references. Nullable reference types add annotations such as `string?` and compiler warnings that track possible null values; they do not introduce a different runtime reference type or prevent every null dereference. For value types, `int?` is shorthand for `Nullable<int>`, a distinct value type that can represent absence.
+
+::: tip Idiomatic Rust: represent absence with `Option`
+Return `Option<T>` when a value may be missing, then handle `Some(value)` and `None` explicitly. Use `Result<T, E>` instead when the caller needs a reason for failure.
+:::
 
 ## Making absence explicit
 

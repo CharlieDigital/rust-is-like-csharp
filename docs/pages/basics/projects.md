@@ -1,6 +1,10 @@
 # Crates vs Projects
 
-A Cargo package describes Rust code and its dependencies. A crate is a compilation unit: a library or an executable. A package can contain one library crate and several binary crates.
+Cargo organizes Rust code into packages and crates. A package's `Cargo.toml` declares dependencies and settings; its crates are compilation units, such as a library or executable. A workspace groups packages under shared configuration and typically shares a `Cargo.lock` dependency resolution. Feature flags select optional capabilities, and [crates.io](https://crates.io/) hosts packages published by the Rust community.
+
+In .NET, a solution (`.slnx` or `.sln`) groups projects, while an SDK-style `.csproj` describes a project's dependencies and build settings. NuGet supplies packages, and `Directory.Packages.props` can centralize their versions across projects. A project can also target multiple frameworks, producing builds for each target.
+
+For smaller tools, [.NET file-based apps](https://learn.microsoft.com/en-us/dotnet/core/sdk/file-based-apps) can run a single C# file without a project file. A `#:package` directive declares a NuGet dependency directly in that file.
 
 ## Create a package
 

@@ -1,6 +1,20 @@
 # Databases and ORMs
 
-SQLx is an async SQL toolkit. SeaORM adds entities and relations. EF Core translates LINQ queries against a model and tracks changes. The SQLx companion uses SQLite; the EF Core app uses PostgreSQL.
+Data-access layers help applications turn database rows into domain models, read and write records, and manage schema changes. An ORM adds a model of entities and relationships, often with change tracking and migrations. A smaller SQL toolkit can map query results without hiding the SQL or managing an entity graph.
+
+In .NET, Microsoft's first-party [Entity Framework Core (EF Core)](https://github.com/dotnet/efcore) provides an ORM with providers for several databases. [NHibernate](https://github.com/nhibernate/nhibernate-core) is another established ORM. [Dapper](https://github.com/DapperLib/Dapper) is a micro-ORM: it maps results efficiently while leaving SQL and much of the database work to the application.
+
+Rust offers several approaches. [SQLx](https://github.com/launchbadge/sqlx) is an async SQL toolkit closer to Dapper, with macros that can verify SQL against a database schema at compile time. [SeaORM](https://www.sea-ql.org/SeaORM/) is an async ORM with entities and an ActiveRecord-style model. [Diesel](https://diesel.rs/) builds queries with a compile-time typed SQL DSL. For direct access, drivers such as [tokio-postgres](https://github.com/sfackler/rust-postgres) and [rusqlite](https://github.com/rusqlite/rusqlite) offer lower-level APIs.
+
+This page compares SQLx and SeaORM patterns with EF Core, from models and joins to migrations and tests. The SQLx companion uses SQLite; the EF Core app uses PostgreSQL. EF Core's LINQ queries and change tracking can make CRUD work especially productive, while SQLx keeps SQL and database operations explicit.
+
+::: tip A focus on productivity
+For a CRUD-heavy service, compare the effort to compose queries, update related records, and evolve a schema. EF Core and LINQ can remove substantial repetitive code; inspect the generated SQL when query behavior matters.
+:::
+
+::: tip Source code
+See the [SQLx API](https://github.com/CharlieDigital/rust-is-like-csharp/tree/main/src/rust/sqlx-api) and [EF Core API](https://github.com/CharlieDigital/rust-is-like-csharp/tree/main/src/csharp/ef-api) companions.
+:::
 
 ## Models
 
@@ -34,7 +48,7 @@ public class Runner {
 </template>
 </CodeSplitter>
 
-A SeaORM entity derives `DeriveEntityModel` and declares its table and primary key. Relations connect entities for typed queries.
+A SeaORM entity derives `DeriveEntityModel` and declares its table and primary key. Relations connect entities for typed queries. Unlike an EF Core entity tracked by a `DbContext`, this model is used through SeaORM's entity and active-model APIs.
 
 ```rust
 use sea_orm::entity::prelude::*;
@@ -182,7 +196,7 @@ EF Core compiles LINQ against the C# model without a live database. A model that
 
 ## Relationships and eager loading
 
-SQLx makes joins and output shapes explicit, as in `top10`. EF Core can load an entity graph using navigation properties:
+SQLx makes joins and output shapes explicit, as in `top10`. EF Core can load an entity graph using navigation properties. Choose the related data a request needs: loading every relationship can add unnecessary queries or rows:
 
 <CodeSplitter>
 <template #left>
@@ -250,7 +264,9 @@ For an insert, SQLx executes an `INSERT` with bound values; EF uses `db.Runners.
 
 ## Migrations
 
-SQLx migrations are versioned SQL files. EF Core generates migrations from model changes. Set the appropriate database connection and review migration SQL before applying it.
+SQLx migrations are versioned SQL files written for the target database. EF Core generates migrations from model changes, giving the team a starting point that can be reviewed and edited. Both approaches require an upgrade plan for existing data, especially when a change removes or converts a column.
+
+Set the appropriate database connection and review migration SQL before applying it.
 
 ```sh
 sqlx migrate add create_runners
@@ -264,7 +280,7 @@ The SQLx demo's `migrate` function instead runs `CREATE TABLE IF NOT EXISTS`; it
 
 ## Raw SQL, testing, and choosing a tool
 
-SQLx queries are SQL already. EF Core also supports parameterized SQL for entity queries:
+SQLx queries are SQL already, which makes database-specific features available directly. EF Core also supports parameterized SQL for entity queries when LINQ is awkward or a provider cannot translate the desired expression:
 
 ```csharp
 var runners = await db.Runners

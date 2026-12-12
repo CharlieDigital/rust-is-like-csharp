@@ -1,8 +1,10 @@
 # Channels
 
-[`System.Threading.Channels`](https://learn.microsoft.com/en-us/dotnet/core/extensions/channels) gives .NET a typed producer-consumer queue. Tokio's [`mpsc`](https://docs.rs/tokio/latest/tokio/sync/mpsc/) channel fills the same role for async Rust: many producers send values to one receiver.
+[`System.Threading.Channels`](https://learn.microsoft.com/en-us/dotnet/core/extensions/channels) gives .NET a typed, asynchronous producer-consumer queue. Use `Channel.CreateBounded` to limit queued work or `Channel.CreateUnbounded` when producers should not wait for capacity. Writers send items and readers consume them, making channels useful for high-throughput pipelines without hand-written queue synchronization.
 
-Use a bounded channel when you want the consumer's capacity to put a brake on producers. If the queue fills, an async send waits until there is room. That wait is *backpressure*, and it is a useful part of the design rather than an error.
+Tokio offers several channel shapes for async Rust: `tokio::sync::mpsc` sends from multiple producers to one receiver, `broadcast` distributes values to multiple receivers, and `oneshot` delivers a single value. `tokio::select!` can wait on competing operations, such as a message and a shutdown signal. Sending an owned value transfers ownership, so the sender cannot keep using that value as shared mutable state; Rust's type system also checks thread safety when values cross threads.
+
+A bounded queue provides *backpressure*: when it fills, an async send waits for room. Choose its capacity and shutdown behavior as part of the pipeline design.
 
 ## A Bounded Queue
 

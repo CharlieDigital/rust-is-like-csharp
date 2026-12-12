@@ -1,6 +1,12 @@
 # Attributes and Macros
 
-Rust and C# both put annotations above declarations, but the resemblance only goes so far. Rust attributes often direct the compiler or run a procedural macro at compile time. C# attributes are metadata that tools or code can inspect.
+Rust and C# both place annotations above declarations: Rust uses `#[...]`, while C# uses `[...]`. The similar syntax can mark a type for serialization, associate a route with a handler, or give a tool information about a declaration. What happens after that annotation is read is quite different.
+
+Rust attributes direct compilation. Compiler directives such as `#[cfg]` select code, `#[derive]` invokes derive macros, and attribute macros can transform annotated items into Rust code. These mechanisms operate at compile time; the attributes do not become general-purpose runtime metadata. Their effects and any code they generate can remain in the binary.
+
+C# attributes are normally stored as assembly metadata that code can inspect at runtime through reflection. ASP.NET Core uses them for routing and other endpoint metadata, System.Text.Json uses them to configure serialization, and EF Core can use them to configure models. An attribute alone does not perform those jobs: a framework or other consumer must interpret it.
+
+Roslyn analyzers and source generators can also inspect attributes during compilation and produce diagnostics or code. That gives C# both compile-time tooling and runtime metadata, while Rust usually expresses runtime behavior through generated implementations, traits, or explicit registration.
 
 ## Derive implementations
 

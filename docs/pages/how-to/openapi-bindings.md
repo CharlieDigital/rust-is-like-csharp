@@ -1,8 +1,10 @@
 # How Do I Interface with the Backend?
 
-Use OpenAPI as the contract between an HTTP service and its clients. It describes paths, parameters, request bodies, responses, and schemas in a document that generators can read.
+OpenAPI describes an HTTP service's paths, parameters, request bodies, responses, and schemas in a document that tools can read. In a *contract-first* workflow, that document guides the server and client implementations. In a *code-first* workflow, the service generates the document from its endpoint definitions and associated metadata. Either way, the contract can feed client generation, interactive documentation, and API gateways.
 
-A generated client avoids maintaining a second copy of every response type. It does not test the server or guarantee that a deployed service matches the document.
+In Rust, `utoipa` can generate an OpenAPI document from annotated types and endpoints, with Scalar or Swagger UI available to present it. Tools such as `progenitor` and OpenAPI Generator can generate clients from a document. In .NET, `Microsoft.AspNetCore.OpenApi` generates documents from endpoint signatures and metadata; Scalar can display them, while Kiota, NSwag, and OpenAPI Generator can produce typed clients.
+
+A generated client removes much of the repeated request and response code, but it cannot prove that a deployed service matches its document. Keep the contract and service behavior in step, and test the integration.
 
 ## Define the Boundary
 

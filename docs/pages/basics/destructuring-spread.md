@@ -1,8 +1,10 @@
 # Destructuring and Spread
 
-Rust patterns pull values apart in `let` bindings, function arguments, loops, and `match` arms. C# has deconstruction and patterns too, though the ownership rules make some Rust examples behave differently.
+Rust patterns pull values apart almost everywhere: `let` bindings, function arguments, loops, and `match` arms can destructure structs, tuples, enums, and slices. A pattern can bind fields by value or borrow them, so extracting a value can transfer ownership. C# supports positional deconstruction through `Deconstruct`, including the method generated for positional records, alongside its own pattern matching.
 
-Start with the parts before putting things back together.
+Putting values back together has a different ownership story. Rust's `..` struct update syntax fills remaining fields from another value, moving any non-`Copy` fields it uses. C# record `with` expressions make a shallow copy with selected changes, while C# 12 collection expressions can spread elements with `[..a, ..b]`.
+
+An underscore is not a named binding: `let _ = value` does not move an existing variable, but `let _ = make_value()` drops the temporary at the end of the statement. Use a named binding such as `_guard` when a new value must stay alive until the end of its scope.
 
 ## Tuples
 

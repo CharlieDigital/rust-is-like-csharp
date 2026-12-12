@@ -1,9 +1,11 @@
 # Partial Classes
 
-C# can split a `partial` class across declarations. The compiler combines them into one type. This is common when generated code and handwritten code need to share a type.
+C# can split a `partial class` across declarations, often in separate files. The compiler combines those declarations into one type, allowing handwritten members to sit alongside code produced by a Roslyn source generator without editing generated files. Partial methods and partial properties can also separate a declaration from its implementation, subject to their language rules.
+
+Rust needs no special keyword to divide behavior: a type can have multiple `impl Type` blocks, including blocks in different modules or files within the defining crate. That makes it practical to group methods by responsibility or put generated implementations beside handwritten ones. Module visibility still controls which items each block can access, and Rust's coherence rules still apply to trait implementations.
 
 ::: tip Idiomatic Rust: split behavior, not fields
-Rust cannot split a struct's fields across files. Declare the entire struct once, then organize its behavior in multiple `impl` blocks. Those blocks can live in different modules of the same crate.
+Declare a struct and all its fields once, then put related methods in separate `impl` blocks. A procedural macro can generate another implementation without splitting the struct declaration itself.
 :::
 
 ## One Type Definition

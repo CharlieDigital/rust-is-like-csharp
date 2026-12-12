@@ -1,10 +1,14 @@
 # Collections
 
-Start with a vector, then choose a more specific collection when access patterns demand it.
+Rust and C# both provide typed collections for sequences, key-value pairs, and unique values. Rust's `Vec<T>` is a growable sequence; `std::collections` also provides `HashMap<K, V>`, `HashSet<T>`, `BTreeMap<K, V>` for sorted keys, and `VecDeque<T>` for work at both ends. Choose a collection based on how the data will be accessed.
+
+C# offers `List<T>`, `Dictionary<TKey, TValue>`, and `HashSet<T>` in `System.Collections.Generic`, along with queues and stacks. Collection expressions such as `[...]` can initialize a collection when the target type is known. Immutable collections support updates that produce new collections, while frozen collections are built for repeated lookups after construction.
+
+Ownership affects how Rust collections are used: inserting an owned value can move it, and a borrow can restrict mutation while the borrowed value is in use. C# collection variables usually hold references to managed objects, so aliases can refer to the same collection. Both approaches make the distinction between a collection and a view of its elements worth understanding.
 
 ## Grow a list
 
-Both collections own a growable sequence.
+A `Vec<T>` and a `List<T>` store a growable sequence in contiguous storage. Adding elements can require a larger allocation and moving existing elements.
 
 <CodeSplitter>
   <template #left>
@@ -29,7 +33,7 @@ names.Add("Charles");
 
 ## Read a slice
 
-A slice borrows a contiguous range.
+A Rust slice borrows a contiguous range without owning its elements. A C# `ReadOnlySpan<T>` also provides a view over contiguous data without copying it.
 
 <CodeSplitter>
   <template #left>
@@ -55,7 +59,7 @@ The Rust version handles an empty slice. The C# index throws for an empty span.
 
 ## Checked access
 
-External indexes deserve a checked lookup.
+External indexes can fall outside a collection, so check them before access. Rust offers `get` to return absence as a value, while C# code can check the index before using it.
 
 <CodeSplitter>
   <template #left>
@@ -82,7 +86,7 @@ Rust indexing with `xs[5]` panics. `get` returns an `Option`.
 
 ## Map keys to values
 
-A map stores one value per key.
+A map associates each key with a value, making lookup by key more direct than scanning a list. Inserting an existing key replaces its value in these examples.
 
 <CodeSplitter>
   <template #left>
@@ -110,7 +114,7 @@ The Rust lookup returns a borrowed value inside an `Option`.
 
 ## Count with entry
 
-The entry API avoids a second lookup.
+Counting often needs to find a key, insert a default if it is missing, and update the result. Rust's entry API combines those steps through a single lookup.
 
 <CodeSplitter>
   <template #left>
@@ -137,7 +141,7 @@ counts["Ada"] = count + 1;
 
 ## Keep unique values
 
-Sets store distinct values.
+A set stores each value at most once, making it useful for membership checks and removing duplicates. Hash sets do not promise a sorted iteration order.
 
 <CodeSplitter>
   <template #left>
@@ -164,7 +168,7 @@ Hash-based collections require compatible equality and hashing.
 
 ## Queue and stack
 
-A deque supports both ends.
+A deque supports efficient insertion and removal at both ends. That makes `VecDeque<T>` a useful queue, while C# provides a dedicated `Queue<T>`.
 
 <CodeSplitter>
   <template #left>

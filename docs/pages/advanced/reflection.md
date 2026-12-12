@@ -1,9 +1,11 @@
 # Reflection
 
-C# can ask an object about its type at runtime, inspect its properties and attributes, and invoke members dynamically. That makes frameworks, debuggers, and plugin systems surprisingly convenient.
+C# retains rich CLR metadata in assemblies. With `typeof` or `GetType()`, code can inspect types at runtime; `GetProperties()` and attributes expose details that frameworks can use for serialization, dependency injection, and other conventions. That flexibility is useful when the types involved are not known until the program runs.
+
+Rust does not retain a comparable general-purpose reflection model. Field names and struct layouts are not exposed as a standard runtime metadata API, and the compiler need not preserve source-level details for inspection. `std::any::Any` and `TypeId` support concrete type identification and downcasting, but cannot enumerate fields or methods. In .NET, source generators also move some metadata-driven work to compile time, which helps applications targeting Native AOT.
 
 ::: warning Idiomatic Rust: no runtime reflection
-Rust has **no built-in runtime reflection** comparable to `System.Reflection`. `Any` and `TypeId` can identify and downcast concrete types; they cannot enumerate a struct's fields, attributes, or methods. Rust usually solves those problems with traits, derive macros, generated code, or explicit registration.
+Describe behavior with traits, use derive macros to generate implementations from a type's syntax, or register types explicitly when runtime lookup is needed. For example, a Serde derive generates serialization code instead of asking a struct for its fields at runtime.
 :::
 
 ## Type Identity

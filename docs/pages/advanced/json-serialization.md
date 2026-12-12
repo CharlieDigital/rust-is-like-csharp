@@ -1,6 +1,10 @@
 # JSON Serialization
 
-.NET ships `System.Text.Json` in the box. Rust generally reaches for [`serde`](https://serde.rs/) to describe how types are serialized and [`serde_json`](https://docs.rs/serde_json/) for JSON. Serde supports other formats too, so a type's serialization implementation is not tied to JSON alone.
+JSON turns application data into text that services and clients can exchange, store, and read across language boundaries. Both Rust and C# can map JSON to typed values, but a valid JSON document can still fail deserialization when its shape or values do not match the target type.
+
+Rust commonly uses [Serde](https://serde.rs/) to describe serialization and [`serde_json`](https://docs.rs/serde_json/) for the JSON format. Derive macros generate the relevant trait implementations at compile time, with no runtime reflection required. Serde also supports multiple tagged representations for enums, so an API can choose how a variant and its data appear on the wire. The same traits work with formats other than JSON.
+
+.NET includes `System.Text.Json` in the box. Its reflection mode discovers serialization metadata at runtime; a `JsonSerializerContext` can instead supply source-generated metadata or serialization code, including for Native AOT applications. Both ecosystems offer customization for names, formats, and types that need special handling.
 
 ## Basics
 

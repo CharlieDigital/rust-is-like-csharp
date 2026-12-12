@@ -1,6 +1,10 @@
 # Enums
 
-Rust enums can represent a choice with data attached to each variant. C# enums name integral values; model data-bearing alternatives with records or a union abstraction.
+Rust `enum`s are algebraic data types: each value is one of a fixed set of variants, and each variant can carry its own data. Variants can represent a simple status, a message with text, or an error with details. Methods can be defined on the enum, and `match` checks that code handles every possible variant.
+
+A traditional C# `enum` is a distinct integral type with named constants. It is useful for statuses and bit flags, but its members cannot carry different payloads, and a cast can produce a value with no named member. C# record hierarchies can model data-bearing alternatives; ordinary hierarchies do not give the same exhaustiveness guarantees as a Rust enum.
+
+The dedicated [unions and closed hierarchies page](./unions-and-closed-hierarchies.md) covers C# alternatives, including preview features. For Rust, `Option<T>` and `Result<T, E>` show how often enums appear in everyday APIs.
 
 ## Integer-like enums
 

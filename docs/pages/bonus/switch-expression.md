@@ -1,6 +1,12 @@
 # Match vs Switch Expression
 
-Rust's `match` and C#'s switch expression both choose an arm and produce a value. Use them when the shape of the input determines which result to build.
+Rust's `match` is a central control-flow expression: it chooses an arm, can destructure the input, and produces a value. The compiler checks that patterns cover every possible value, which makes matching an enum especially useful when a new variant is added. Guards add conditions to an arm, although a guard alone does not count toward exhaustive coverage.
+
+C# switch expressions also select a value through patterns. Relational, property, list, and positional patterns let an arm describe both the shape and contents of an input. A discard arm can handle remaining cases, but it can also hide a case that deserves an explicit result. Unlike Rust's mandatory exhaustiveness for `match`, C# generally reports a warning for a nonexhaustive switch expression.
+
+::: warning C# 15 preview: unions and closed hierarchies
+[C# 15 adds exhaustiveness analysis](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15) for union case types and closed type hierarchies. These features are preview features; check the compiler and language version before using them.
+:::
 
 ## A Value From Every Arm
 

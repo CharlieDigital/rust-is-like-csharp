@@ -1,6 +1,8 @@
 # Conditionals
 
-Rust treats branching as an expression when you need a value. C# has familiar patterns, with different syntax.
+Both languages require a Boolean condition: neither treats a number or string as implicitly true. C# uses `if` and `else` as statements, with the ternary `?:` operator when a choice must produce a value. Its `switch` statements and pattern-matching `switch` expressions can test constants, types, and properties.
+
+Rust's `if` and `else` can produce a value directly, so there is no separate ternary operator. Its `match` expression also produces a value and requires exhaustive patterns, making the compiler check that every possible case is covered. When a full `match` would be too much, `if let` handles a selected pattern and `let ... else` handles the nonmatching case with a diverging branch. These forms are particularly useful with Rust's `Option` and `Result` enums.
 
 ## If expressions
 

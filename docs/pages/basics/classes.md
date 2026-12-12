@@ -1,6 +1,12 @@
 # Structs, Traits, and Classes
 
-C# puts data and behavior together in classes and records. Rust uses structs for named fields, `impl` blocks for methods, and traits for shared behavior. Those pieces can feel familiar, but Rust does not have class inheritance.
+C# offers a full object-oriented model with `class`, `record`, `struct`, and `interface` types. Classes support single inheritance, and primary constructors can put constructor parameters on a type declaration. The garbage collector manages memory, while `IDisposable` and `using` provide timely cleanup for resources such as file handles.
+
+Rust instead combines a `struct` for data, an `impl` block for methods, and traits for shared behavior. It has no class inheritance, so composition and trait implementations provide the usual ways to build on existing behavior. Values are dropped when their owners go out of scope; a type can implement `Drop` when it needs custom cleanup.
+
+::: tip Idiomatic Rust: Composition over inheritance
+Put shared behavior in a trait and hold other values as fields in a struct. Implement the trait for each type that needs that behavior.
+:::
 
 ## Basic Types
 

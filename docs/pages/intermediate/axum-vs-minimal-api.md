@@ -1,7 +1,16 @@
 # Axum vs ASP.NET Core Minimal API
 
-Axum builds a router from handlers and extractors. ASP.NET Core Minimal APIs map routes to delegates. Both make a small HTTP service easy to read.
+[Axum](https://github.com/tokio-rs/axum), built by the Tokio team on Hyper and Tower, builds HTTP services from routers and async handlers. Type-driven extractors turn request parts into handler arguments, and composable Tower middleware wraps services. Rust compiles the app to native code without a garbage collector, giving Axum a strong foundation for high-throughput services and predictable latency.
 
+That flexibility comes with choices: applications assemble features such as validation, OpenAPI generation, and additional middleware from crates. Axum's explicit state and extractor types make dependencies visible in handler signatures, but the team still chooses how to organize them.
+
+[ASP.NET Core Minimal APIs](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis) arrived in .NET 6 and map routes to delegates on the ASP.NET Core pipeline, commonly hosted by Kestrel. The platform supplies dependency injection, authentication, rate limiting, and OpenAPI support; these features still need registration and configuration. For larger route sets, [Carter](https://github.com/CarterCommunity/Carter) and [FastEndpoints](https://fast-endpoints.com/) offer ways to organize endpoints into modules or focused endpoint classes.
+
+The examples compare routing, validation, shared state, middleware, testing, and deployment. The C# examples use Carter, so their module structure adds a layer to the Minimal API host.
+
+::: tip Source code
+See the [Axum app](https://github.com/CharlieDigital/rust-is-like-csharp/tree/main/src/rust/axum-app) and [Minimal API app](https://github.com/CharlieDigital/rust-is-like-csharp/tree/main/src/csharp/webapi-minimal), and [Carter app](https://github.com/CharlieDigital/rust-is-like-csharp/tree/main/src/csharp/webapi-carter) companions.
+:::
 
 ## Routes
 

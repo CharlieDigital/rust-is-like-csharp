@@ -1,6 +1,10 @@
 # Proc Macros vs Roslyn Source Generators
 
-Both ecosystems can write code during a build. Rust uses procedural macros and build scripts; C# uses Roslyn source generators. They solve some of the same repetitive work, but they enter the compiler pipeline in different places.
+Code generation can replace repetitive implementations with code produced during a build. It is useful for serializers, mappings, and APIs that follow a convention: change the declaration, rebuild, and the generated implementation follows. Rust and C# both support this workflow, but their generators see different information.
+
+Rust procedural macros receive and return `TokenStream` syntax. Derive macros generate implementations for a type, attribute macros transform annotated items, and function-like macros accept their own input syntax. A macro can parse those tokens, but it does not get the compiler's semantic type information or a resolved model of the entire program.
+
+C# Roslyn incremental source generators work with a compilation and can inspect symbols and semantic type information across it. They add source files to the compilation and can cache intermediate results between runs. That broader view makes it possible to generate code based on resolved types, while Rust commonly expresses the same contract through traits and explicit macro input.
 
 ## Deriving an Implementation
 

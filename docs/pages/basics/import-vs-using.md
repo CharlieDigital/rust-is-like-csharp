@@ -1,6 +1,10 @@
 # use vs using
 
-Rust modules organize names and control visibility. C# namespaces organize names too, but namespaces and assemblies are separate concepts. A `using` directive changes name lookup; it does not add a project reference.
+Rust builds an explicit module tree: `mod` declares modules, and `use` brings paths into scope. Items are private by default; `pub` exposes an item, while `pub(crate)` limits access to the current crate. Module declarations can load separate files, but the tree is established by the declarations rather than by filenames alone. Libraries often provide a `prelude` module with commonly used items for convenient imports.
+
+C# uses logical `namespace` declarations to group types, and those namespaces do not have to match file paths. A `using` directive makes names available without qualification; `global using` applies across a compilation, and file-scoped namespaces reduce nesting within a file. Access modifiers such as `public` and `internal` control visibility separately from namespace organization.
+
+Neither `use` nor `using` adds a dependency by itself. Cargo dependencies and .NET project or package references make external code available before a path or namespace can be brought into scope.
 
 ## Declare a module
 

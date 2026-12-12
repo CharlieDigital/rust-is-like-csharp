@@ -1,6 +1,10 @@
 # Generics
 
-Generics let you write code once while keeping the compiler aware of the concrete types involved. Both Rust and C# use type parameters and constraints, but they make different choices about how that code runs.
+Generics let you write reusable types and functions while the compiler checks the concrete types involved. Rust constrains type parameters with trait bounds such as `where T: Display + Clone`; C# uses constraints such as `where T : IComparable<T>`. Both approaches catch incompatible operations before the program runs.
+
+Rust generally *monomorphizes* generic code, generating specialized code for the concrete types used. Static dispatch has no runtime dispatch overhead, though specialization can increase binary size. When the concrete type must vary at runtime, a trait object such as `dyn Display` provides dynamic dispatch through a pointer.
+
+C# generics are *reified*: the CLR retains constructed generic type information at runtime. The runtime generally shares generated code for reference type instantiations and specializes it for value types, avoiding the boxing that an `object`-based collection would require.
 
 ## Generic Types
 

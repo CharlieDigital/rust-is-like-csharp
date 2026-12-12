@@ -1,7 +1,14 @@
 # Actix Web vs ASP.NET Core Controller API
 
-Actix route macros and `web::scope` group endpoints by URL. ASP.NET Core groups actions in controller classes. The companion Actix app groups its routes under `/app`.
+[Actix Web](https://actix.rs/) uses attribute macros to connect HTTP methods and paths to async handlers. A `web::scope` groups routes under a common prefix, while `web::Data<T>` supplies shared application state to handlers. Its server runs workers with a thread-per-core model by default, and Rust's native code avoids garbage-collection pauses. Worker counts and shared state still need attention when deploying an application.
 
+[ASP.NET Core Controller APIs](https://learn.microsoft.com/en-us/aspnet/core/web-api/) organize actions in MVC controller classes. Routing conventions and attributes connect requests to actions, and model binding supplies typed arguments from the request. The built-in dependency injection container supports scoped, transient, and singleton services; OpenAPI support can describe the resulting endpoints after configuration.
+
+This comparison focuses on *route organization*. An Actix scope groups URLs and handlers; it does not create class-based controller instances or provide ASP.NET-style scoped dependency injection. The companion Actix app groups routes under `/app`, while the controller app uses a controller class. Follow the examples for request handling, state, validation, middleware, and tests, and compare the different lifetime choices rather than assuming that a route scope is a request scope.
+
+::: tip Source code
+See the [Actix app](https://github.com/CharlieDigital/rust-is-like-csharp/tree/main/src/rust/actix-app) and [controller API app](https://github.com/CharlieDigital/rust-is-like-csharp/tree/main/src/csharp/webapi-controllers) companions.
+:::
 
 ## Route organization and scopes
 

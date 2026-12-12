@@ -1,6 +1,12 @@
 # Iterators and Enumerables
 
-A Rust iterator is a stateful value that produces items one at a time. An `IEnumerable<T>` describes something C# can ask for an enumerator.
+A Rust `Iterator` is a stateful value that produces one item at a time. Its contract is small: `type Item` defines the item type, and `fn next(&mut self) -> Option<Self::Item>` pulls the next value or reports the end. `IntoIterator` describes values that can be turned into an iterator, including the values accepted by a `for` loop. Ordinary iterator adapters are zero-allocation state machines, though an iterator or its items can allocate when their implementation calls for it.
+
+In C#, `IEnumerable<T>` provides an `IEnumerator<T>` that advances through a sequence. The pull model feels familiar, but the enumerable and its enumerator are distinct roles. A `yield return` method lets the C# compiler generate the state machine; `IAsyncEnumerable<T>` provides a corresponding way to consume asynchronous sequences.
+
+::: tip Idiomatic Rust: Build an iterator
+For a custom sequence, implement `Iterator` and keep its progress in a struct, or compose existing adapters. For asynchronous sequences, use a stream abstraction rather than expecting a synchronous iterator to wait for the next item.
+:::
 
 ## The iterator contract
 

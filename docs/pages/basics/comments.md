@@ -1,6 +1,10 @@
 # Comments
 
-Comments explain intent; documentation comments also feed tools.
+Both languages use `//` for line comments and `/* */` for block comments. Those comments are useful for explaining intent or a surprising constraint; the code itself can usually explain what an operation does. Documentation comments have a second audience: tools that turn source comments into information for callers.
+
+Rust writes documentation in Markdown with `///` for the item that follows and `//!` for the enclosing item, such as a module or crate. `cargo doc` generates browsable documentation, and Rust code examples in documentation can become executable doc-tests checked by `cargo test`. A usage example can therefore double as a check that the documented API still works.
+
+C# also uses `///`, but its documentation comments use XML elements such as `<summary>`. IntelliSense and Roslyn analyzers consume that documentation, as can OpenAPI and other API documentation generators.
 
 ## Line and block comments
 

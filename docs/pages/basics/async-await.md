@@ -1,6 +1,12 @@
 # async/await
 
-Rust and C# both can suspend work while an operation waits. Their starting points differ: a Rust future needs to be polled; calling a typical C# async method starts it immediately.
+Rust and C# both use `async` and `await` to express operations that can suspend, but they start work differently. A Rust `async` function returns a lazy `Future`; an executor must poll it to make progress. Applications commonly use an explicit runtime such as Tokio for scheduling, timers, and asynchronous I/O. Futures spawned on a multithreaded executor may need `Send`, so values held across an `.await` must satisfy that bound.
+
+A typical C# async method starts executing when called and returns a hot `Task` or `ValueTask`. The .NET runtime integrates async operations with facilities such as the ThreadPool, though asynchronous I/O does not need a blocked thread while it waits. Cancellation is usually cooperative through a `CancellationToken`; dropping a Rust future cancels its remaining work, subject to the cancellation behavior of any operations it started.
+
+::: warning Runtime Async
+[.NET 11 Runtime Async](https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/runtime#runtime-async) moves async suspension into the runtime and can be enabled per project. Earlier versions required preview features; check the target runtime and project settings before relying on it.
+:::
 
 ## A future is lazy
 

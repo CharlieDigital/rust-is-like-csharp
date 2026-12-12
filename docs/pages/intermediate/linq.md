@@ -1,6 +1,10 @@
 # Iterators vs LINQ
 
-Rust iterator chains and C# LINQ describe a sequence of collection operations without an explicit loop.
+Rust iterator chains and C# **LINQ** both let you describe a sequence of transformations without writing a loop for each step. Rust's `Iterator` adapters are lazy: `filter` and `map` build a chain, and a consumer such as `.collect()` runs it and materializes a collection. The compiler can optimize these zero-cost abstractions much like a handwritten loop, without intermediate collections for ordinary adapter chains.
+
+Ownership matters at the start of a Rust chain. `iter()` borrows elements, `iter_mut()` borrows them mutably, and `into_iter()` obtains an iterator whose item type depends on the receiver (for a `Vec`, it moves the elements). Choose the form that matches what the rest of the code needs.
+
+LINQ offers fluent methods and query syntax. Queries over `IEnumerable<T>` generally use deferred execution, while `IQueryable<T>` providers receive expression trees that EF Core can translate into SQL. A Rust iterator chain runs in the program; it is not automatically a database query.
 
 ## Borrowing a sequence
 

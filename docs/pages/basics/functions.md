@@ -1,6 +1,10 @@
 # Functions and Closures
 
-Rust functions and C# methods both take typed parameters and return values. Rust closures look a bit like C# lambdas, but the way they capture values is part of their type. That distinction matters once a callback outlives the scope that created it.
+Rust free functions and C# methods both accept typed parameters and return values, but their parameter rules tell different stories. A Rust parameter can take ownership with `T`, borrow immutably with `&T`, or borrow mutably with `&mut T`. The final expression in a Rust function can return a value without an explicit `return`.
+
+C# organizes methods inside types and also supports local functions. Its `ref`, `in`, and `out` modifiers control how arguments are passed, while default and named parameters give callers more flexibility at the call site. Rust has no direct equivalent to C#'s optional or named arguments for ordinary functions.
+
+Both languages support closures that capture their surroundings. C# lambdas can be used with delegates such as `Func<>` and `Action<>`; Rust describes how a closure can be called through the `Fn`, `FnMut`, and `FnOnce` traits. Captures and ownership matter when a closure outlives its original scope.
 
 ## Basics
 

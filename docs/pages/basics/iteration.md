@@ -1,6 +1,8 @@
 # Iteration
 
-Most Rust loops consume an iterator. The ownership of the items depends on how that iterator is built.
+Rust's `for item in collection` obtains an iterator through `IntoIterator`. The collection expression matters: iterating by value can move the collection and its items, while `&collection` borrows items immutably and `&mut collection` borrows them mutably. Choose the form that matches what the loop needs to do and what the code needs afterward.
+
+C# offers `foreach` for collections such as those implementing `IEnumerable<T>`, alongside the classic C-style `for`, `while`, and `do-while` loops. `await foreach` consumes asynchronous sequences such as `IAsyncEnumerable<T>`. Rust also has `while`, plus `while let` for repeating while a pattern matches. Its unconditional `loop` can return a value through `break`, making a loop useful as an expression as well as a control-flow construct.
 
 ## For each item
 

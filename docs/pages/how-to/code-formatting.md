@@ -1,6 +1,10 @@
 # How Do I Set up Formatters & Linters?
 
-Formatting should disappear from code review, and suspicious patterns should trigger fast warnings. Rust and C# provide separate tools for those jobs.
+Formatting should disappear from code review, while suspicious patterns should trigger useful warnings. Rust includes `rustfmt` and Clippy as official toolchain components. Run `cargo fmt` to format a project and `cargo clippy -- -D warnings` to treat Clippy warnings as errors. The tools have different jobs: formatting changes layout, while lints flag code that may deserve attention.
+
+For C#, [`dotnet format`](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-format) applies formatting and analyzer fixes using project settings, including `.editorconfig`. Roslyn analyzers report style and code-quality issues during builds, and `TreatWarningsAsErrors` can make warnings fail a build. [CSharpier](https://csharpier.com/) offers a more opinionated formatter with fewer layout choices.
+
+Pick a formatter and run it consistently in the editor and in CI. Keep lint policy explicit too: a warning that blocks a build should point to something the team intends to fix.
 
 ## Format on the Command Line
 

@@ -1,6 +1,12 @@
 # Error Handling
 
-Rust makes recoverable failure part of the return type. C# commonly reports it with exceptions.
+Rust and C# take different routes through recoverable failure. Rust puts the possibility of failure in a function's return type with `Result<T, E>`, so callers must handle the result or pass the error along. The `?` operator makes that propagation concise; libraries often use `thiserror` to define error types and `anyhow` to add context in applications. A `panic!` signals a failure outside this ordinary recovery path.
+
+C# uses structured exception handling: code throws an exception, and a matching `catch` can handle it while `finally` runs cleanup. Exception types form a hierarchy rooted in `System.Exception`, but the compiler does not require callers to declare or catch them. C# code can also use a result type for expected domain failures.
+
+::: tip Idiomatic Rust: Recoverable errors
+Return `Result` for failures a caller can handle, and use `?` to propagate them. Reserve `panic!` for situations where continuing is inappropriate.
+:::
 
 ## Return a result
 

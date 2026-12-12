@@ -1,6 +1,10 @@
 # Variables
 
-Rust and C# both infer types at compile time. Rust makes a local binding immutable unless you ask for mutation; C# locals can normally be reassigned.
+Rust and C# both infer local types at compile time, so a declaration often needs no explicit type. Rust uses `let` for an immutable binding and `let mut` when that binding must change. C# locals declared with `var` or an explicit type are normally mutable; `var` still gives the local a fixed static type.
+
+Both languages have `const` for compile-time constants, but a Rust `static` names an allocation with a static lifetime. C# also has `readonly` fields, which can be initialized at runtime and cannot be reassigned afterward. Neither `readonly` nor an immutable binding automatically makes every referenced value immutable.
+
+Rust also permits *shadowing*: a new `let` can reuse a name, even for a value of a different type. C# generally requires a different local name in an overlapping scope. These choices affect how a conversion or a piece of shared state reads, even when the resulting values are the same.
 
 ## Inferred types
 

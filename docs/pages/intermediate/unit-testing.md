@@ -1,6 +1,10 @@
 # Unit Testing
 
-Rust includes a test runner in Cargo. The companion `testing-example` crate uses ordinary tests, Tokio async tests, rstest cases, and a documentation test. C# examples here use TUnit.
+Rust puts testing close to the code. Mark a function with `#[test]` and run `cargo test`; unit tests commonly live beside the implementation in a `#[cfg(test)] mod tests`. Integration tests go in the crate's `tests/` directory and exercise its public API, while documentation examples can run as doc-tests. The built-in test runner is a useful starting point before adding any dependencies.
+
+The ecosystem adds options for larger suites and parameterized cases: `cargo-nextest` is an alternative test runner, and `rstest` supplies fixtures and case-based tests. The companion `testing-example` crate demonstrates ordinary tests, Tokio async tests, rstest cases, and a documentation test.
+
+.NET usually keeps tests in a separate test project and runs them with `dotnet test`. Teams can choose TUnit, xUnit, NUnit, or MSTest, alongside rich assertion and mocking libraries. The examples on this page use TUnit; the test-project boundary is a practical difference when moving between the two ecosystems.
 
 ## Running tests
 

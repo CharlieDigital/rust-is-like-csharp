@@ -1,9 +1,11 @@
 # Streams and Generators
 
-C# can produce a sequence one item at a time with `yield return`. The compiler builds the state machine for you, so the caller can pull items without first building a list.
+C#'s `yield return` produces an `IEnumerable<T>` one item at a time. The compiler builds the state machine that pauses between values and resumes when the caller requests the next item. An async iterator combines `async` and `yield return` to produce an `IAsyncEnumerable<T>`, so each step can wait for asynchronous work.
+
+Rust takes a different route. An `Iterator` can hold its own state and implement `next`, while adapters and `std::iter::from_fn` cover many sequences without a custom type. Both approaches produce values on demand instead of requiring a collection of every result. For asynchronous sequences, `futures::Stream` plays a similar role to an async enumerable.
 
 ::: tip Idiomatic Rust: iterators and streams
-Rust has **no stable language-level `yield` keyword** for writing generators. For synchronous sequences, use an `Iterator`, an iterator adapter, or `std::iter::from_fn`. For async sequences, use a `Stream`, often built with `async_stream::stream!`. The `yield` inside that macro is macro input, not a stable Rust generator keyword.
+Stable Rust reserves `yield` but does not provide it as a general generator feature; the language feature has not been stabilized. Use iterator adapters or `from_fn` for synchronous sequences and `async_stream::stream!` for convenient async streams. The `yield` inside that macro is macro input, not a stable generator keyword.
 :::
 
 ## A Sequence on Demand
