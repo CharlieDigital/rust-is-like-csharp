@@ -162,6 +162,46 @@ char first = text[0];
 `text[0]` does not compile for `str`. Use `chars()` for Unicode scalar values, `bytes()` for bytes, or a grapheme library for user-perceived characters. A byte-range slice must land on UTF-8 boundaries; use `get` to handle invalid ranges without a panic.
 :::
 
+## Zero-Allocation Slices: `&str` vs `ReadOnlySpan<char>`
+
+In Rust, `&str` is already a zero-allocation borrowed slice (pointer plus byte length). In C#, `string.Substring(...)` and `string.Split(...)` allocate new heap strings -- on hot paths, use [`ReadOnlySpan<char>`](https://learn.microsoft.com/en-us/dotnet/api/system.readonlyspan-1) instead to slice, trim, and split in place without allocating.
+
+<CodeSplitter>
+  <template #left>
+
+```rust{2-4,6-8}
+let full = "  Ada,Lovelace  ";
+let trimmed: &str = full.trim();
+let first: &str = &trimmed[..3];
+assert_eq!(first, "Ada");
+
+for part in trimmed.split(',') {
+    println!("{part}");
+}
+```
+
+  </template>
+  <template #right>
+
+```csharp{2-5,7-9}
+var full = "  Ada,Lovelace  ";
+ReadOnlySpan<char> trimmed =
+  full.AsSpan().Trim();
+ReadOnlySpan<char> first = trimmed[..3];
+// first.SequenceEqual("Ada"), zero allocs
+
+foreach (var r in trimmed.Split(',')) {
+  Console.WriteLine(trimmed[r].ToString());
+}
+```
+
+  </template>
+</CodeSplitter>
+
+::: info `ref struct` borrowing and UTF-8 `u8` spans
+`ReadOnlySpan<T>` is a `ref struct`, so the C# compiler enforces stack-only lifetimes: it cannot be boxed, stored as a field on a normal class, or kept across an `await`. When a slice must cross `async` boundaries, use `ReadOnlyMemory<char>` (analogous to `Bytes` or `Arc<str>` in Rust). For protocol and JSON hot paths, C# also supports UTF-8 byte spans directly via `"Ada"u8` (`ReadOnlySpan<byte>`).
+:::
+
 ## Common operations
 
 Most ordinary text operations have counterparts in both languages. Rust returns iterators for many operations, so collect only when you need a collection.
