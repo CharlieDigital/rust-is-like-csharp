@@ -4,6 +4,14 @@ See: https://rust-is-like-csharp.chrlschn.dev
 
 > **Disclosure:** This guide is an **AI-translated edition** of the original, human-written [TypeScript is Like C#](https://typescript-is-like-csharp.chrlschn.dev/) guide (whose [git history](https://github.com/CharlieDigital/typescript-is-like-csharp) shows it was written by hand).  It is built as a **learning resource for humans** coming from Rust who are evaluating C# and modern .NET (or C# developers mapping concepts back to idiomatic Rust).  All Rust and C# code examples in this repository compile, pass strict linting (`clippy -D warnings`), and run in CI.
 
+## Editions
+
+| Language | Link | AI Translated |
+| --- | --- | --- |
+| TypeScript | https://typescript-is-like-csharp.chrlschn.dev | No |
+| Python | https://python-is-like-csharp.chrlschn.dev | Yes |
+| Rust | https://rust-is-like-csharp.chrlschn.dev | Yes |
+
 ## What's Inside
 
 - Side-by-side comparisons of modern **Rust (2024 edition)** (**Cargo**, **Clippy**, **Tokio**, **Serde**, **Axum**, **Actix Web**, **SQLx**, **utoipa**) and **C# 15 / .NET 11** (**Minimal APIs**, **Carter**, **EF Core 11**, **TUnit**, **Roslyn**).
@@ -39,8 +47,3 @@ mise run cs:build
 mise run cs:fileapps
 mise run docs:build
 ```
-
-## Companion Editions
-
-- Original (human-written): [TypeScript is Like C#](https://typescript-is-like-csharp.chrlschn.dev/)
-- Python edition: [Python is Like C#](https://python-is-like-csharp.chrlschn.dev/)
