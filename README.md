@@ -14,7 +14,7 @@ See: https://rust-is-like-csharp.chrlschn.dev
 
 ## What's Inside
 
-- Side-by-side comparisons of modern **Rust (2024 edition)** (**Cargo**, **Clippy**, **Tokio**, **Serde**, **Axum**, **Actix Web**, **SQLx**, **utoipa**) and **C# 15 / .NET 11** (**Minimal APIs**, **Carter**, **EF Core 11**, **TUnit**, **Roslyn**).
+- Side-by-side comparisons of modern **Rust (2024 edition)** (**Cargo**, **Clippy**, **Tokio**, **Serde**, **Axum**, **Actix Web**, **Diesel**, **SQLx**, **utoipa**) and **C# 15 / .NET 11** (**Minimal APIs**, **Carter**, **EF Core 11**, **TUnit**, **Roslyn**).
 - Explicit callouts whenever a C# pattern is *not* idiomatic Rust (like class inheritance, runtime reflection, or exceptions), paired with the idiomatic Rust alternative (traits, `Result`/`Option`, derive macros).
 - Honest trade-offs backed by live [HttpArena](https://http-arena.com/) numbers (TechEmpower is retired): Rust leads on peak throughput and minimal RAM; C# trades a modest slice of that for fast incremental builds, garbage-collected ergonomics, first-party batteries included, and EF Core.
 - Runnable companion code for every example: Rust Cargo workspace under `src/rust/` and `.NET 11` file-based apps under `src/csharp/fileapps/`.

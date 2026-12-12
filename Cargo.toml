@@ -6,6 +6,7 @@ members = [
     "src/rust/axum-app",
     "src/rust/actix-app",
     "src/rust/sqlx-api",
+    "src/rust/diesel-api",
 ]
 
 [workspace.package]
