@@ -23,7 +23,8 @@ Diesel describes tables and foreign keys in `schema.rs`, then derives traits for
 <CodeSplitter>
 <template #left>
 
-```rust
+```rust{2-8,11-13,16-17}
+// 📄 src/schema.rs (generated from SQL)
 diesel::table! {
     runners (id) {
         id -> Integer,
@@ -31,10 +32,13 @@ diesel::table! {
         email -> Text,
     }
 }
+
+// 👇 Foreign key declared for typed joins
 diesel::joinable!(
     race_results -> runners (runner_id)
 );
 
+// 📄 src/lib.rs (row model)
 #[derive(Queryable, Selectable, Identifiable)]
 #[diesel(table_name = runners)]
 struct Runner {
@@ -42,21 +46,26 @@ struct Runner {
     name: String,
     email: String,
 }
-// RaceResult also derives Associations.
+// 👆 RaceResult also derives Associations
 ```
 
 </template>
 <template #right>
 
-```csharp
+```csharp{8-10,15-16}
+// 📄 Runner.cs (code-first entity)
 public class Runner {
   public int Id { get; set; }
   public required string Name { get; set; }
   public required string Email { get; set; }
+
+  // 👇 Navigation property for LINQ joins
   public List<RaceResult>? RaceResults {
     get; set;
   }
 }
+
+// 📄 Database.cs (context + tables)
 public class Database : DbContext {
   public DbSet<Runner> Runners { get; set; }
   public DbSet<Race> Races { get; set; }
@@ -75,16 +84,20 @@ Diesel joins results to both parent tables and selects the fields of `RunnerRace
 <CodeSplitter>
 <template #left>
 
-```rust
+```rust{3-4,14-20}
+// 👇 Joins validated against schema.rs
 let rows = race_results::table
     .inner_join(runners::table)
     .inner_join(races::table)
+
     .filter(runners::email.eq(email))
     .filter(race_results::position.le(10))
     .order((
         race_results::position.asc(),
         races::id.asc(),
     ))
+
+    // 👇 Typed projection into DTO struct
     .select((
         runners::name,
         races::name,
@@ -98,13 +111,17 @@ let rows = race_results::table
 </template>
 <template #right>
 
-```csharp
+```csharp{4,11-17}
+// 👇 Follows navigation properties in LINQ
 var rows = await db.Runners
   .Where(r => r.Email == email)
   .SelectMany(r => r.RaceResults!)
+
   .Where(f => f.Position <= 10)
   .OrderBy(f => f.Position)
   .ThenBy(f => f.Race.Id)
+
+  // 👇 Typed projection into record DTO
   .Select(f => new RunnerRaceResult(
     f.Runner.Name,
     f.Race.Name,
@@ -129,16 +146,21 @@ Optional filters can be added before the query runs. This C# example adds `Years
 <CodeSplitter>
 <template #left>
 
-```rust
+```rust{2,5,9-11}
+// 👇 Box query so branches share one type
 let mut q = runners::table.into_boxed();
+
 if let Some(c) = country {
     q = q.filter(runners::country.eq(c));
 }
+
 if let Some(y) = min_yoe {
     q = q.filter(
         runners::years_of_experience.ge(y),
     );
 }
+
+// 👇 Stable sort + pagination
 let rows = q.order(runners::id.asc())
     .offset(offset)
     .limit(limit)
@@ -149,13 +171,18 @@ let rows = q.order(runners::id.asc())
 </template>
 <template #right>
 
-```csharp
+```csharp{2,5,8-9}
+// 👇 Expression tree builds SQL lazily
 IQueryable<Runner> q = db.Runners;
+
 if (country is not null)
   q = q.Where(r => r.Country == country);
+
 if (minYoe is not null)
   q = q.Where(r =>
     r.YearsOfExperience >= minYoe.Value);
+
+// 👇 Executes only on ToListAsync()
 var rows = await q.OrderBy(r => r.Id)
   .Skip(offset)
   .Take(limit)
@@ -174,14 +201,19 @@ Diesel loads the runner's results and then fetches their races. EF Core can load
 <CodeSplitter>
 <template #left>
 
-```rust
+```rust{8,16}
+// 1️⃣ Load the parent row
 let runner = runners::table
     .filter(runners::email.eq(email))
     .select(Runner::as_select())
     .first::<Runner>(conn)?;
+
+// 2️⃣ Load child rows via Associations
 let results = RaceResult::belonging_to(&runner)
     .select(RaceResult::as_select())
     .load::<RaceResult>(conn)?;
+
+// 3️⃣ Fetch the referenced races
 let ids: Vec<_> = results.iter()
     .map(|r| r.race_id).collect();
 let races = races::table
@@ -193,11 +225,12 @@ let races = races::table
 </template>
 <template #right>
 
-```csharp
+```csharp{3-5}
+// 👇 Loads entity graph with split SQL queries
 var runner = await db.Runners
   .Include(r => r.RaceResults)
   .Include(r => r.Races)
-  .AsSplitQuery()
+  .AsSplitQuery() // 👈 avoids join fan-out
   .FirstAsync(r => r.Email == email);
 ```
 
@@ -213,15 +246,19 @@ Diesel writes changes explicitly. EF Core tracks a loaded entity and detects its
 <CodeSplitter>
 <template #left>
 
-```rust
+```rust{2,9-10,13-17}
+// 1️⃣ Explicit Insertable struct
 let new_runner = NewRunner {
     name: "Ada Lovelace",
     email: "ada@example.com",
     country: "GB",
     years_of_experience: 8,
 };
+
 diesel::insert_into(runners::table)
     .values(&new_runner).execute(conn)?;
+
+// 2️⃣ Explicit update inside a transaction
 conn.transaction(|conn| {
     diesel::update(runners::table.find(id))
         .set(runners::name.eq(name))
@@ -232,13 +269,16 @@ conn.transaction(|conn| {
 </template>
 <template #right>
 
-```csharp
+```csharp{2-7,12-13}
+// 1️⃣ Track a new entity and flush
 db.Runners.Add(new Runner {
   Name = "Ada Lovelace",
   Email = "ada@example.com",
   Country = "GB"
 });
 await db.SaveChangesAsync();
+
+// 2️⃣ Change tracking writes the UPDATE
 var runner = await db.Runners.FindAsync(id);
 if (runner is not null) {
   runner.Name = name;
@@ -273,7 +313,8 @@ Both libraries support parameterized SQL when a query is easier to express direc
 <CodeSplitter>
 <template #left>
 
-```rust
+```rust{2,7}
+// 👇 Parameterized raw SQL (never format!)
 let rows = diesel::sql_query(
     "SELECT id, name, email, country, \
      years_of_experience FROM runners \
@@ -286,7 +327,8 @@ let rows = diesel::sql_query(
 </template>
 <template #right>
 
-```csharp
+```csharp{3-6}
+// 👇 Interpolated values become parameters
 var rows = await db.Runners
   .FromSql($"""
     SELECT * FROM runners
