@@ -290,3 +290,37 @@ async fn drains_before_closing() {
 ```
 
 For a real service, test a failed producer and cancellation too. A test timeout can help catch a hung shutdown, but it should not be used as the mechanism that normally stops the application.
+
+## Shared State: `Mutex<T>` vs `lock`
+
+When channels aren't the right fit and threads must share mutable state, notice how the two type systems differ. A Rust `Mutex<T>` *owns* the value it guards, so the compiler rejects any access to `T` that hasn't acquired the lock. C#'s `lock` (using `System.Threading.Lock` in modern .NET) guards a code block by convention; the compiler cannot stop another method from touching the field outside the `lock`.
+
+<CodeSplitter>
+  <template #left>
+
+```rust{3,5-6}
+use std::sync::Mutex;
+
+let count = Mutex::new(0_u32);
+{
+    let mut guard = count.lock().unwrap();
+    *guard += 1;
+} // lock released when guard drops
+```
+
+  </template>
+  <template #right>
+
+```csharp{1,4-6}
+var gate = new Lock();
+var count = 0;
+
+lock (gate) {
+  count += 1;
+} // lock released at block exit
+```
+
+  </template>
+</CodeSplitter>
+
+See Microsoft's [Synchronization](https://microsoft.github.io/rust-for-dotnet-devs/latest/threading/synchronization.html) chapter for a deeper look at threading primitives across both runtimes.

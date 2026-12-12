@@ -448,6 +448,54 @@ let second = UserId(42);
 assert!(first == second);
 ```
 
+## Resource Cleanup: Drop vs IDisposable
+
+Rust ties resource cleanup to ownership via the `Drop` trait (RAII): when a value goes out of scope, `drop` runs deterministically. C# relies on garbage collection for memory, so non-memory resources (database connections, file handles, locks) implement `IDisposable` (or `IAsyncDisposable`) and require an explicit `using` (or `await using`) declaration to guarantee deterministic cleanup at scope exit.
+
+<CodeSplitter>
+  <template #left>
+
+```rust{5-9,12-14}
+struct DbConn {
+    server: String,
+}
+
+impl Drop for DbConn {
+    fn drop(&mut self) {
+        println!("Closing {}", self.server);
+    }
+}
+
+fn query() {
+    let _conn = DbConn {
+        server: "db-a".into(),
+    };
+} // drop() runs automatically here
+```
+
+  </template>
+  <template #right>
+
+```csharp{1-2,8}
+class DbConn(string server) : IDisposable {
+  public void Dispose() {
+    Console.WriteLine($"Closing {server}");
+  }
+}
+
+void Query() {
+  using var conn = new DbConn("db-a");
+  // ...use conn...
+} // Dispose() runs automatically here
+```
+
+  </template>
+</CodeSplitter>
+
+::: warning Don't forget `using` in C#
+Omitting `using` in C# compiles without error (unless a Roslyn analyzer such as `CA2000` is enabled), leaving the resource open until the garbage collector runs a finalizer or the process exits. See Microsoft's [Resource Management](https://microsoft.github.io/rust-for-dotnet-devs/latest/resource-management/index.html) chapter for more detail.
+:::
+
 ## Run the Example
 
 Run the [structs and traits example](https://github.com/CharlieDigital/rust-is-like-csharp/blob/main/src/rust/guide-examples/examples/b12_structs_traits.rs) with `cargo run -p guide-examples --example b12_structs_traits`.

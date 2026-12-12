@@ -40,6 +40,10 @@ println!("{age}");
 println!("{}", contact.0); // Still available
 ```
 
+::: warning Discards drop immediately in Rust
+In both languages, `_ = expr;` discards a return value. In Rust, however, `let _ = guard;` drops a temporary value immediately at the semicolon, whereas `let _guard = guard;` binds it until the end of the block -- a classic bug when holding a lock guard or `Drop` handle. See Microsoft's [Discards](https://microsoft.github.io/rust-for-dotnet-devs/latest/language/discards.html) comparison.
+:::
+
 For a tuple with many elements, `..` skips the middle. It can appear only once in a tuple pattern, so the compiler knows which fields each remaining pattern refers to.
 
 ```rust

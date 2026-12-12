@@ -10,6 +10,10 @@ So why write a guide to C# for Rust developers? Because different constraints ma
 
 C# and .NET are worth knowing for that first kind of work. You can usually get a business API running quickly, keep the code straightforward, and use a large collection of first-party libraries. Rust remains an excellent choice when control over resources or compile-time concurrency guarantees is the point.
 
+::: tip Official Microsoft Reference
+Microsoft maintains [Rust for .NET Developers](https://microsoft.github.io/rust-for-dotnet-devs/latest/), an official companion book written from the opposite direction (C# to Rust). It is a helpful reference alongside this guide for deep dives on [memory management](https://microsoft.github.io/rust-for-dotnet-devs/latest/memory-management/index.html), [resource cleanup (`Drop` vs `IDisposable`)](https://microsoft.github.io/rust-for-dotnet-devs/latest/resource-management/index.html), and [synchronization](https://microsoft.github.io/rust-for-dotnet-devs/latest/threading/synchronization.html).
+:::
+
 ## A familiar starting point
 
 Both languages give names and types to values, infer local types, and support expressions that return values. Start with a small example:
