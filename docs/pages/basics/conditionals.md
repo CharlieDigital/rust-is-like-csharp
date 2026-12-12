@@ -188,16 +188,10 @@ string label = n switch {
 A guard does not count as covering every value of its pattern.
 
 ::: tip Idiomatic Rust: model absence explicitly
-Use `Option<T>` and match its variants where C# might use `null`. This makes the missing case visible in the type.
+Use `Option<T>` and match its variants where C# might use `null`. This makes the missing case visible in the type, and the compiler rejects non-exhaustive matches when a new variant is added.
 :::
 
-A match arm can contain a block when the branch needs more than one statement.
+## Run the Example
 
-The compiler checks that a match covers all possible values. A wildcard is useful, but can hide distinctions you may later care about.
-
-A guard runs only after its pattern matches. It can inspect the bindings from that pattern.
-
-Keep a condition close to the work it controls. A small branch is easier to read and test.
-
-An if expression must produce compatible types from both branches when its value is used.
+Run the [conditionals example](https://github.com/CharlieDigital/rust-is-like-csharp/blob/main/src/rust/guide-examples/examples/b08_conditionals.rs) with `cargo run -p guide-examples --example b08_conditionals`.
 

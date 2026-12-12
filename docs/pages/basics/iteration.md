@@ -191,12 +191,8 @@ while (!done) {
   </template>
 </CodeSplitter>
 
-The label identifies which loop the `break` exits.
+The label identifies which loop `break` exits (and in Rust, a labeled `loop` can even return a value via `break 'outer value;`).
 
-Iterator adapters are lazy. They do their work when a consumer such as collect, sum, or a for loop pulls values.
+## Run the Example
 
-A range with two dots excludes its upper bound. The inclusive form includes it.
-
-Borrowing in a loop leaves the collection available afterward. Consuming it moves its values into the loop.
-
-Use enumerate when you need an index as well as an item.
+Run the [iteration example](https://github.com/CharlieDigital/rust-is-like-csharp/blob/main/src/rust/guide-examples/examples/b09_iteration.rs) with `cargo run -p guide-examples --example b09_iteration`.

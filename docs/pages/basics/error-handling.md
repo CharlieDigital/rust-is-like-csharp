@@ -183,13 +183,7 @@ using var file = File.OpenRead("n.txt");
 `panic!` signals a bug or an unrecoverable condition; it is not a general replacement for C# exceptions. Use `Result` for expected failures. A panic may unwind or abort, depending on configuration, so do not rely on catching it for ordinary control flow.
 :::
 
-Use an error type that gives the caller enough information to decide what to do.
+## Run the Example
 
-The question mark operator returns early on an error. Read it as a control-flow operation, not as a logging operation.
-
-Add context at the boundary where you know what the operation was trying to do.
-
-Do not discard an error unless you have decided that failure is acceptable.
-
-Cleanup normally belongs in an owned value whose destructor releases the resource.
+Run the [error handling example](https://github.com/CharlieDigital/rust-is-like-csharp/blob/main/src/rust/guide-examples/examples/b07_error_handling.rs) with `cargo run -p guide-examples --example b07_error_handling`.
 

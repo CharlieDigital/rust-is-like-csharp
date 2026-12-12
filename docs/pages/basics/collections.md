@@ -191,16 +191,10 @@ string name = queue.Dequeue();
 For a stack, use `Vec::push` and `Vec::pop`, or C# `Stack<T>`. Rust pops return `Option`.
 
 ::: tip Idiomatic Rust: borrow a slice
-Accept `&[T]` for read-only sequence input. It works with vectors and arrays without taking ownership. C# `Span<T>` and `ReadOnlySpan<T>` also represent contiguous views, but their lifetime and safety rules differ.
+Accept `&[T]` for read-only sequence input. It works with vectors and arrays without taking ownership. C# `Span<T>` and `ReadOnlySpan<T>` also represent contiguous views, though their stack-only `ref struct` rules differ from Rust's borrow checker.
 :::
 
-A collection owns its elements. Borrow it when a function only needs to inspect them.
+## Run the Example
 
-The order of a hash table is not a stable display order. Sort the keys if a user needs consistent output.
-
-An index is only valid while it is within the collection. Prefer a checked lookup when the index comes from outside the program.
-
-A slice carries a length as well as a pointer. It can refer to part of an array or vector.
-
-A vector may move its allocation as it grows. Rust prevents holding a reference into it while mutating it in ways that could invalidate that reference.
+Run the [collections example](https://github.com/CharlieDigital/rust-is-like-csharp/blob/main/src/rust/guide-examples/examples/b06_collections.rs) with `cargo run -p guide-examples --example b06_collections`.
 

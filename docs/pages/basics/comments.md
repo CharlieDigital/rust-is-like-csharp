@@ -117,15 +117,9 @@ static int AddOne(int n) => n + 1;
   </template>
 </CodeSplitter>
 
-Run `cargo test --doc` for library doctests. XML documentation examples are not automatically executed by the C# compiler.
+Run `cargo test --doc` for library doctests. XML documentation examples are not automatically executed by the C# compiler. In Rust library APIs, standard Markdown headings such as `# Errors` and `# Panics` document fallible return values and panic conditions right alongside the signature (and Clippy's `missing_errors_doc` / `missing_panics_doc` lints can enforce them).
 
-A useful comment explains a decision that is not obvious from the code.
+## Run the Example
 
-Keep examples short enough to read and complete enough to run.
-
-Documentation tests help catch examples that no longer compile.
-
-Document errors and panics when callers need to account for them.
-
-Update the comment when the behavior changes.
+Run the [comments example](https://github.com/CharlieDigital/rust-is-like-csharp/blob/main/src/rust/guide-examples/examples/b10_comments.rs) with `cargo run -p guide-examples --example b10_comments`.
 
