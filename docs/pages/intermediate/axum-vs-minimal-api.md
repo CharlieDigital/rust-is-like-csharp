@@ -2,6 +2,7 @@
 
 Axum builds a router from handlers and extractors. ASP.NET Core Minimal APIs map routes to delegates. Both make a small HTTP service easy to read.
 
+
 ## Routes
 
 The Axum app maps `/`, `/health`, and `/increment/{count}`. Carter adds modules to a Minimal API host.
@@ -57,7 +58,7 @@ app.MapGet("/increment/{count:int}",
 </template>
 </CodeSplitter>
 
-## Request bodies
+## Request bodies and validation
 
 Axum extractors run in argument order. A body-consuming extractor such as `Json` must be last because the body can only be consumed once.
 
@@ -92,7 +93,6 @@ group.MapPost("/",
 </template>
 </CodeSplitter>
 
-## Validation
 
 The Axum handler calls `validator::Validate` and maps validation errors to 422. It maps the existing `ada@example.com` case to 409. Carter registers `AddValidation()` and checks the duplicate in an endpoint filter. Malformed JSON can fail before either handler runs.
 
@@ -122,7 +122,23 @@ public record Candidate(
 </template>
 </CodeSplitter>
 
-## State and lifetimes
+
+Validation and business rules are separate checks. The former returns 422 with a JSON error message; the special duplicate email returns 409 with `Email is already taken.`
+
+```http
+POST /candidates HTTP/1.1
+Content-Type: application/json
+
+{"email":"bad","yoe":51}
+```
+
+The handler calls `candidate.validate()` before checking for the duplicate. If both rules would fail, validation wins. JSON extraction itself can reject an unreadable body before the handler is called.
+
+The duplicate check is intentionally small. A real application should enforce uniqueness in its database too: two concurrent requests could otherwise pass a read-before-write check.
+
+Carter uses DataAnnotations on the record and registers `AddValidation()`. The Carter endpoint filter checks `ada@example.com` and returns a typed conflict result. Don't assume its validation response body or status is identical to the Axum version without testing it.
+
+## State, lifetimes, and async safety
 
 Axum passes shared `State<Arc<CandidateFormatter>>` explicitly. Carter resolves `CandidateFormatter` from DI; this app registers it as a singleton. ASP.NET also supports scoped services per request, which is a different lifetime from shared Axum state.
 
@@ -147,104 +163,14 @@ builder.Services
 </template>
 </CodeSplitter>
 
-## Middleware
 
-The candidate router adds `X-Module: candidates` to responses, including error responses. Carter adds the same header in its endpoint filter.
+`Arc` shares ownership of the formatter. It does not make mutable data magically safe: mutable shared state needs a synchronization strategy too.
 
-<CodeSplitter>
-<template #left>
+A handler future may move between executor threads. Holding a `std::sync::MutexGuard` over an `.await` can make the future fail the `Send` bound. Copy or clone the needed data inside a short lock scope, release the guard, and then await the I/O.
 
-```rust{1}
-let mut response = next.run(request).await;
-response.headers_mut().insert(
-    "x-module",
-    HeaderValue::from_static("candidates"),
-);
-```
+ASP.NET's request scope is a container-managed lifetime. Axum's state is supplied to a router explicitly; create request-local values in the handler or an extractor when you need them.
 
-</template>
-<template #right>
-
-```csharp{1}
-ctx.HttpContext.Response.Headers[
-  "X-Module"] = "candidates";
-```
-
-</template>
-</CodeSplitter>
-
-## Testing and OpenAPI
-
-The Axum app derives `utoipa::OpenApi`, serves `/openapi.json`, and tests requests with `tower::ServiceExt::oneshot`. Carter registers OpenAPI with `AddOpenApi()`.
-
-<CodeSplitter>
-<template #left>
-
-```rust{1}
-let response = app()
-    .oneshot(request)
-    .await
-    .unwrap();
-```
-
-</template>
-<template #right>
-
-```csharp{1}
-builder.Services.AddOpenApi();
-app.MapOpenApi();
-```
-
-</template>
-</CodeSplitter>
-
-## Async safety
-
-Axum handlers need `Send` futures. Do not hold a `std::sync::MutexGuard` across `.await`; finish the critical section first, or use an async-aware lock when it must span the await.
-
-## A request from start to finish
-
-Send a candidate to the application. The router nests a candidate router at `/candidates`, then applies the module middleware to that router.
-
-```http
-POST /candidates HTTP/1.1
-Content-Type: application/json
-
-{"email":"alan@example.com","yoe":5}
-```
-
-Axum deserializes the body into `Candidate`. The handler validates the email and checks that years of experience is between zero and fifty, inclusive.
-
-On success it calls `CandidateFormatter`, returns 201, sets `Location: /candidates`, and serializes the response. The formatter adds a label such as `alan@example.com (5 years)`.
-
-```json
-{
-  "email": "alan@example.com",
-  "yoe": 5,
-  "label": "alan@example.com (5 years)"
-}
-```
-
-That `Location` is a collection URL in this example. The app does not implement a candidate storage endpoint, so it is not a URL to a persisted record.
-
-## Invalid candidates
-
-Validation and business rules are separate checks. The former returns 422 with a JSON error message; the special duplicate email returns 409 with `Email is already taken.`
-
-```http
-POST /candidates HTTP/1.1
-Content-Type: application/json
-
-{"email":"bad","yoe":51}
-```
-
-The handler calls `candidate.validate()` before checking for the duplicate. If both rules would fail, validation wins. JSON extraction itself can reject an unreadable body before the handler is called.
-
-The duplicate check is intentionally small. A real application should enforce uniqueness in its database too: two concurrent requests could otherwise pass a read-before-write check.
-
-Carter uses DataAnnotations on the record and registers `AddValidation()`. The Carter endpoint filter checks `ada@example.com` and returns a typed conflict result. Don't assume its validation response body or status is identical to the Axum version without testing it.
-
-## The module header
+## Middleware and route groups
 
 The Axum middleware waits for the next service and then modifies its response:
 
@@ -282,14 +208,6 @@ The layer belongs to the nested candidate router. The header appears on its succ
 
 Carter's endpoint filter writes the same header for the candidate group. Filters and middleware differ in when they run and what they can inspect, so test rejection paths when changing their order.
 
-## State and async work
-
-`Arc` shares ownership of the formatter. It does not make mutable data magically safe: mutable shared state needs a synchronization strategy too.
-
-A handler future may move between executor threads. Holding a `std::sync::MutexGuard` over an `.await` can make the future fail the `Send` bound. Copy or clone the needed data inside a short lock scope, release the guard, and then await the I/O.
-
-ASP.NET's request scope is a container-managed lifetime. Axum's state is supplied to a router explicitly; create request-local values in the handler or an extractor when you need them.
-
 ## OpenAPI and Scalar
 
 `utoipa` gathers annotated paths and schemas into `ApiDoc`. The Axum app serves the resulting document at `/openapi.json`.
@@ -326,7 +244,7 @@ The Carter host registers `AddOpenApi()`, maps the document with `MapOpenApi()`,
 
 The schema describes a contract; it does not execute validation. Keep annotations and handlers in step and test the generated document when adding a route.
 
-## In-process tests
+## In-process testing
 
 The Rust tests build the router and use `tower::ServiceExt::oneshot` to send a request without binding a socket.
 

@@ -2,7 +2,8 @@
 
 Actix route macros and `web::scope` group endpoints by URL. ASP.NET Core groups actions in controller classes. The companion Actix app groups its routes under `/app`.
 
-## Route organization
+
+## Route organization and scopes
 
 This comparison is about route organization, not controller object instances or ASP.NET scoped DI lifetimes.
 
@@ -33,7 +34,6 @@ public class AppController : ControllerBase {
 </template>
 </CodeSplitter>
 
-## Scopes
 
 An Actix scope prefixes its routes. A controller route prefix performs a similar URL organization job.
 
@@ -55,6 +55,18 @@ public class AppController : ControllerBase { }
 
 </template>
 </CodeSplitter>
+
+
+| Method and path | Purpose |
+| --- | --- |
+| GET `/app/` | Return the service greeting |
+| GET `/app/increment/{count}` | Add `by`, defaulting to one |
+| POST `/app/candidates` | Validate and return a candidate |
+| GET `/app/admin` | Check the role header |
+
+The increment handler extracts an `i64` and calls `checked_add`. Overflow produces 400. The test for a nonnumeric path expects 404, a useful reminder to test framework-specific extraction behavior rather than assume it matches ASP.NET model binding.
+
+The controller's increment action is a small string-returning example. It is not a feature-for-feature implementation of the Actix increment endpoint.
 
 ## Path values
 
@@ -121,148 +133,9 @@ public class AppController(
 </template>
 </CodeSplitter>
 
-## POST handlers
+## Request bodies and validation
 
 A route macro associates a handler with an HTTP method. JSON deserialization occurs before the handler runs.
-
-<CodeSplitter>
-<template #left>
-
-```rust{1}
-#[post("/candidates")]
-async fn create_candidate(
-    candidate: web::Json<Candidate>,
-) -> HttpResponse {
-    // Validate first, then return 201.
-    let candidate = candidate.into_inner();
-    HttpResponse::Created().json(
-        CandidateResponse {
-            email: candidate.email,
-            yoe: candidate.yoe,
-        },
-    )
-}
-```
-
-</template>
-<template #right>
-
-```csharp{1}
-[HttpPost("candidates")]
-public IActionResult Create(
-  [FromBody] Candidate body
-) => Ok(body);
-```
-
-</template>
-</CodeSplitter>
-
-## Headers and middleware
-
-A header check such as `x-role: admin` can be placed in middleware, but a client-controlled header alone is not authentication. Middleware can add `X-Server: actix` to a response.
-
-<CodeSplitter>
-<template #left>
-
-```rust{1}
-match request.headers().get("x-role") {
-    None =>
-        HttpResponse::Unauthorized().finish(),
-    Some(value) if value == "admin" =>
-        HttpResponse::Ok().body("Admin"),
-    Some(_) =>
-        HttpResponse::Forbidden().finish(),
-}
-```
-
-</template>
-<template #right>
-
-```csharp{1}
-var role = Request.Headers["x-role"];
-var isAdmin = role == "admin";
-```
-
-</template>
-</CodeSplitter>
-
-## Testing
-
-Actix provides `actix_web::test` for in-process requests. Controller apps can use ASP.NET Core integration testing facilities.
-
-<CodeSplitter>
-<template #left>
-
-```rust{1}
-let app = test::init_service(
-    App::new().wrap(server_header())
-        .configure(configure),
-).await;
-```
-
-</template>
-<template #right>
-
-```csharp{1}
-using var client = factory.CreateClient();
-var response = await client.GetAsync("/app");
-```
-
-</template>
-</CodeSplitter>
-
-## Building the application
-
-The entry point constructs an `HttpServer` factory. Each app wraps its routes with `server_header()` and calls `configure` to install services.
-
-<CodeSplitter>
-<template #left>
-
-```rust
-HttpServer::new(|| {
-    App::new()
-        .wrap(actix_app::server_header())
-        .configure(actix_app::configure)
-})
-.bind(("0.0.0.0", 3000))?
-.run()
-.await
-```
-
-</template>
-<template #right>
-
-```csharp
-var builder =
-  WebApplication.CreateBuilder(args);
-builder.Services.AddScoped<AppService>();
-builder.Services.AddControllers();
-var app = builder.Build();
-app.MapControllers();
-app.Run();
-```
-
-</template>
-</CodeSplitter>
-
-Inside `configure`, `web::Data::new(AppService)` supplies the service and `web::scope("/app")` groups four handlers. The OpenAPI route lives outside that scope.
-
-The C# controller gets an `AppService` and logger through its constructor. Its actions are methods on an instance. An Actix scope is a routing group; it does not create a controller instance or an ASP.NET request scope.
-
-## The four scoped routes
-
-| Method and path | Purpose |
-| --- | --- |
-| GET `/app/` | Return the service greeting |
-| GET `/app/increment/{count}` | Add `by`, defaulting to one |
-| POST `/app/candidates` | Validate and return a candidate |
-| GET `/app/admin` | Check the role header |
-
-The increment handler extracts an `i64` and calls `checked_add`. Overflow produces 400. The test for a nonnumeric path expects 404, a useful reminder to test framework-specific extraction behavior rather than assume it matches ASP.NET model binding.
-
-The controller's increment action is a small string-returning example. It is not a feature-for-feature implementation of the Actix increment endpoint.
-
-## Candidate validation
 
 The candidate has an email validator and a range validator for years of experience. The handler calls `validate()` after JSON extraction, then responds with either 422 and an error body or 201 and a JSON response.
 
@@ -296,7 +169,7 @@ A malformed JSON body can fail during extraction, before this code runs. The sam
 
 The controller sample is deliberately smaller. An ASP.NET controller can use DataAnnotations and `[ApiController]` model validation, but response shapes and status codes should be tested against the contract you want.
 
-## The admin check
+## Admin check and route guards
 
 The route checks the header inside the handler. It returns 401 when `x-role` is absent, 403 when it has another value, and 200 with `Admin` when it is `admin`.
 
@@ -335,7 +208,7 @@ This demonstrates branching, not authentication. A caller can set this header it
 
 Actix also offers route guards for deciding which route matches. A guard that rejects a request can lead to route matching behavior instead of the explicit 401 or 403 above. The sample uses a handler check so it can select those responses.
 
-## Response middleware
+## Headers and middleware
 
 `server_header()` creates `DefaultHeaders` and the app wraps the entire application with it.
 
@@ -401,7 +274,7 @@ app.MapOpenApi();
 
 The test checks that the document contains the GET operation for `/app/admin`. Add similar assertions for response codes when those are part of your public API.
 
-## Testing without a listener
+## In-process testing
 
 `actix_web::test::init_service` initializes the same configured app in process. `TestRequest` creates a request and `call_service` sends it through the service stack.
 
