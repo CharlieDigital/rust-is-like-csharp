@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <mask id="cut">
+      <rect width="128" height="128" fill="white"/>
+      <polygon points="88,41 127,63 127,107 88,128 49,107 49,63" fill="black"/>
+    </mask>
+  </defs>
+  <g mask="url(#cut)">
+    <g transform="translate(2,2) scale(0.76)">
+  <polygon points="95.9,46.8 95.9,53.2 87.2,58.0 86.2,61.7 91.3,70.2 88.1,75.7 78.2,75.5 75.5,78.2 75.7,88.1 70.2,91.3 61.7,86.2 58.0,87.2 53.2,95.9 46.8,95.9 42.0,87.2 38.3,86.2 29.8,91.3 24.3,88.1 24.5,78.2 21.8,75.5 11.9,75.7 8.7,70.2 13.8,61.7 12.8,58.0 4.1,53.2 4.1,46.8 12.8,42.0 13.8,38.3 8.7,29.8 11.9,24.3 21.8,24.5 24.5,21.8 24.3,11.9 29.8,8.7 38.3,13.8 42.0,12.8 46.8,4.1 53.2,4.1 58.0,12.8 61.7,13.8 70.2,8.7 75.7,11.9 75.5,21.8 78.2,24.5 88.1,24.3 91.3,29.8 86.2,38.3 87.2,42.0" fill="#E4511B"/>
+  <circle cx="50" cy="50" r="33" fill="#1E1E24"/>
+  <circle cx="50" cy="50" r="28" fill="none" stroke="#E4511B" stroke-width="4.5"/>
+  <text x="50" y="65" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="44" fill="#FFFFFF">R</text>
+</g>
+  </g>
+  <g transform="translate(49,45) scale(0.79)">
+  <defs>
+    <clipPath id="cs-hex">
+      <path d="M46 4.5 Q50 2 54 4.5 L89 24.7 Q93 27 93 31.6 L93 68.4 Q93 73 89 75.3 L54 95.5 Q50 98 46 95.5 L11 75.3 Q7 73 7 68.4 L7 31.6 Q7 27 11 24.7 Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#cs-hex)">
+    <!-- Light purple top-left -->
+    <rect width="100" height="100" fill="#9B6ED8"/>
+    <!-- Darkest purple bottom -->
+    <polygon points="0,78 50,50 100,78 100,100 0,100" fill="#2A006B"/>
+    <!-- Mid-deep purple right wedge -->
+    <polygon points="50,50 100,22 100,78" fill="#3B0091"/>
+    <!-- White C ring (cut out on right wedge) -->
+    <path d="M67 36 A22 22 0 1 0 67 64 L79 71 A35 35 0 1 1 79 29 Z" fill="#FFFFFF"/>
+    <!-- Crisp white # inside right wedge -->
+    <g fill="#FFFFFF">
+      <rect x="68" y="42.5" width="3.6" height="15"/>
+      <rect x="76" y="42.5" width="3.6" height="15"/>
+      <rect x="64" y="45.8" width="19.5" height="3.2"/>
+      <rect x="64" y="51.2" width="19.5" height="3.2"/>
+    </g>
+  </g>
+</g>
+</svg>
