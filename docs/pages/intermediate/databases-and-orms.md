@@ -292,6 +292,62 @@ Interpolated values in `FromSql` become parameters. Inspect generated SQL and qu
 
 The Rust tests use `SqlitePoolOptions::new().max_connections(1)` with `sqlite::memory:`. Separate in-memory SQLite connections normally have separate databases. SQLite differs from PostgreSQL in dialect, types, locking, and translation, so also test against the production provider.
 
-::: info What about Diesel?
-SQLx is a raw SQL toolkit; SeaORM is an async entity and ActiveRecord ORM. Diesel builds queries with a compile-time DSL generated from `schema.rs`, with steeper trait errors. EF Core combines entities, change tracking, and LINQ; choose based on how much SQL and tracking the application needs.
+## Compile-time query DSL: Diesel
+
+Teams that want EF Core-style typed joins and composable queries without writing SQL strings or connecting to a live database at build time often reach for [Diesel](https://diesel.rs/). Rather than defining entity classes first, Diesel generates a `schema.rs` file of `diesel::table!` and `diesel::joinable!` macros from SQL migrations (`diesel print-schema`), then checks joins, column types, and nullability through Rust's trait system at compile time.
+
+The illustrative snippets below show Diesel's equivalents to the three-table join and dynamic query earlier on this page (assuming generated `schema.rs` definitions and `#[derive(Queryable)]` structs):
+
+```rust
+use diesel::prelude::*;
+use crate::schema::{races, race_results, runners};
+
+// Three-table join and typed projection (checked against schema.rs)
+fn top10(conn: &mut PgConnection, email: &str) -> QueryResult<Vec<RunnerRaceResult>> {
+    race_results::table
+        .inner_join(runners::table)
+        .inner_join(races::table)
+        .filter(runners::email.eq(email))
+        .filter(race_results::position.le(10))
+        .order((race_results::position.asc(), races::id.asc()))
+        .select((
+            runners::name,
+            races::name,
+            race_results::position,
+            race_results::time_seconds,
+            races::date,
+        ))
+        .load::<RunnerRaceResult>(conn)
+}
+
+// Dynamic filtering via .into_boxed() (Diesel's analogue to IQueryable<T>)
+fn search_runners(
+    conn: &mut PgConnection,
+    country: Option<&str>,
+    min_yoe: Option<i32>,
+    offset: i64,
+    limit: i64,
+) -> QueryResult<Vec<Runner>> {
+    let mut q = runners::table.into_boxed();
+    if let Some(c) = country {
+        q = q.filter(runners::country.eq(c));
+    }
+    if let Some(yoe) = min_yoe {
+        q = q.filter(runners::years_of_experience.ge(yoe));
+    }
+    q.order(runners::id.asc())
+        .offset(offset)
+        .limit(limit)
+        .select(Runner::as_select())
+        .load(conn)
+}
+```
+
+Compared with EF Core + LINQ, Diesel catches invalid joins and column-type mismatches before the program runs, with zero runtime reflection overhead. The trade-offs are maintaining `schema.rs` alongside migrations, splitting read (`Queryable`/`Selectable`) and write (`Insertable`/`AsChangeset`) structs, boxing dynamic queries with `.into_boxed()`, adding [`diesel-async`](https://docs.rs/diesel-async/latest/diesel_async/) for Tokio async services (core Diesel is synchronous), giving up `DbContext`-style change tracking, and diagnosing dense trait-bound compiler errors when a query does not type-check.
+
+::: info Further reading
+- [Diesel Getting Started Guide](https://diesel.rs/guides/getting-started) -- migrations, `diesel print-schema`, and CRUD walkthroughs
+- [`diesel` API docs](https://docs.rs/diesel/latest/diesel/) -- query DSL, `Queryable`/`Selectable`, and `into_boxed()`
+- [`diesel-async` docs](https://docs.rs/diesel-async/latest/diesel_async/) -- async connection pools for Tokio, Axum, and Actix Web
+- [SeaORM docs](https://www.sea-ql.org/SeaORM/docs/index/) and [SQLx docs](https://docs.rs/sqlx/latest/sqlx/) -- async entity ORM and compile-time checked SQL alternatives
 :::
