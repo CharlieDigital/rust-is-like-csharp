@@ -202,12 +202,6 @@ app.MapOpenApi();
 
 Axum handlers need `Send` futures. Do not hold a `std::sync::MutexGuard` across `.await`; finish the critical section first, or use an async-aware lock when it must span the await.
 
-## Performance (HttpArena)
-
-[![HttpArena Axum vs ASP.NET Minimal](/assets/http-arena-axum-vs-minimal.png)](https://http-arena.com/compare/all/#axum-vs-aspnet-minimal)
-
-On 2026-12-11 the HTTP/1.1 composite was 2,658 for Axum and 2,384 for ASP.NET Minimal, with six wins to five. ASP.NET led Baseline, Async 32K and JSON Comp; Axum led Short-lived and JSON TLS. At Latency-10K, Axum used 82 MiB and 22.7% CPU versus 164 MiB and 95.1% for Minimal. These workloads are measurements, not a prediction for your service.
-
 ## A request from start to finish
 
 Send a candidate to the application. The router nests a candidate router at `/candidates`, then applies the module middleware to that router.
@@ -254,8 +248,13 @@ Carter uses DataAnnotations on the record and registers `AddValidation()`. The C
 
 The Axum middleware waits for the next service and then modifies its response:
 
+<CodeSplitter>
+<template #left>
+
 ```rust
-async fn module_header(request: Request, next: Next) -> Response {
+async fn module_header(
+    request: Request, next: Next,
+) -> Response {
     let mut response = next.run(request).await;
     response.headers_mut().insert(
         "x-module",
@@ -264,6 +263,20 @@ async fn module_header(request: Request, next: Next) -> Response {
     response
 }
 ```
+
+</template>
+<template #right>
+
+```csharp
+group.AddEndpointFilter(async (ctx, next) => {
+  ctx.HttpContext.Response.Headers["X-Module"]
+    = "candidates";
+  return await next(ctx);
+});
+```
+
+</template>
+</CodeSplitter>
 
 The layer belongs to the nested candidate router. The header appears on its successful and error responses, but the root and health routes are outside that layer.
 
@@ -281,15 +294,33 @@ ASP.NET's request scope is a container-managed lifetime. Axum's state is supplie
 
 `utoipa` gathers annotated paths and schemas into `ApiDoc`. The Axum app serves the resulting document at `/openapi.json`.
 
+<CodeSplitter>
+<template #left>
+
 ```rust
 #[derive(OpenApi)]
 #[openapi(
-    paths(root, health, increment, create_candidate),
-    components(schemas(Health, Candidate, CandidateResponse,
-        ErrorResponse, Increment))
+    paths(root, health, increment,
+          create_candidate),
+    components(schemas(Health, Candidate,
+        CandidateResponse, ErrorResponse,
+        Increment))
 )]
 pub struct ApiDoc;
 ```
+
+</template>
+<template #right>
+
+```csharp
+builder.Services.AddOpenApi();
+// After building the app:
+app.MapOpenApi();
+app.MapScalarApiReference();
+```
+
+</template>
+</CodeSplitter>
 
 The Carter host registers `AddOpenApi()`, maps the document with `MapOpenApi()`, and maps Scalar with `MapScalarApiReference()`. The Axum app serves a document but does not itself mount a Scalar UI.
 
@@ -299,11 +330,13 @@ The schema describes a contract; it does not execute validation. Keep annotation
 
 The Rust tests build the router and use `tower::ServiceExt::oneshot` to send a request without binding a socket.
 
+<CodeSplitter>
+<template #left>
+
 ```rust
 let response = app()
     .oneshot(
         Request::builder()
-            .method("GET")
             .uri("/health")
             .body(Body::empty())
             .unwrap(),
@@ -313,11 +346,34 @@ let response = app()
 assert_eq!(response.status(), StatusCode::OK);
 ```
 
+</template>
+<template #right>
+
+```csharp
+// With Microsoft.AspNetCore.Mvc.Testing:
+using var factory =
+  new WebApplicationFactory<Program>();
+using var client = factory.CreateClient();
+var response = await client.GetAsync("/health");
+Assert.Equal(HttpStatusCode.OK,
+  response.StatusCode);
+```
+
+</template>
+</CodeSplitter>
+
 The tests also read response bodies and check the candidate header on both conflict and validation errors. They check an invalid path value, integer overflow, and the OpenAPI path entry.
 
 These tests exercise the router stack, not a real TCP listener or reverse proxy. Add network-level tests when deployment configuration matters.
 
-## HttpArena workload details
+## Performance (HttpArena)
+
+[![HttpArena Axum vs ASP.NET Minimal](/assets/http-arena-axum-vs-minimal.png)](https://http-arena.com/compare/all/#axum-vs-aspnet-minimal)
+
+On 2026-12-11 the HTTP/1.1 composite was 2,658 for Axum and 2,384 for ASP.NET Minimal, with six wins to five. ASP.NET led Baseline, Async 32K and JSON Comp; Axum led Short-lived and JSON TLS. At Latency-10K, Axum used 82 MiB and 22.7% CPU versus 164 MiB and 95.1% for Minimal. These workloads are measurements, not a prediction for your service.
+
+
+### Workload details
 
 The 2026-12-11 HTTP/1.1 results give useful context for the composite above. Throughput is requests per second; the CPU figure can exceed 100% because the machine has multiple cores.
 
@@ -346,16 +402,41 @@ Rust's lack of garbage collection helps avoid GC pauses, but disk, network, lock
 
 The Rust Dockerfile builds a release binary in `rust:1.100` and copies it into `debian:bookworm-slim`. It exposes port 3000 and starts `axum-app`.
 
+<CodeSplitter>
+<template #left>
+
 ```dockerfile
 FROM rust:1.100 AS build
 WORKDIR /app
 COPY . .
 RUN cargo build --release -p axum-app
 FROM debian:bookworm-slim
-COPY --from=build /app/target/release/axum-app /usr/local/bin/axum-app
+COPY --from=build \
+  /app/target/release/axum-app \
+  /usr/local/bin/axum-app
 EXPOSE 3000
 CMD ["axum-app"]
 ```
+
+</template>
+<template #right>
+
+```dockerfile
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
+WORKDIR /app
+COPY webapi-carter.csproj ./
+RUN dotnet restore
+COPY . ./
+RUN dotnet publish -c Release \
+  -o /app/published-app
+FROM mcr.microsoft.com/dotnet/aspnet:11.0
+WORKDIR /app
+COPY --from=build /app/published-app ./
+ENTRYPOINT ["dotnet", "webapi-carter.dll"]
+```
+
+</template>
+</CodeSplitter>
 
 The Carter Dockerfile uses the .NET SDK to publish and an ASP.NET runtime image to run. Both use multiple stages so build tools stay out of the final image. Build from the context expected by each Dockerfile; relative `COPY` paths depend on that context.
 

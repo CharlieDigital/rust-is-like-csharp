@@ -211,19 +211,12 @@ var response = await client.GetAsync("/app");
 </template>
 </CodeSplitter>
 
-## OpenAPI
-
-`utoipa` can generate OpenAPI from Rust types and annotated handlers. ASP.NET Core has first-party OpenAPI support. Register paths and schemas explicitly as appropriate for each library.
-
-## Performance (HttpArena)
-
-[![HttpArena Actix vs Carter](/assets/http-arena-actix-vs-carter.png)](https://http-arena.com/compare/all/#actix-vs-carter)
-
-On 2026-12-11 Actix scored 5,158 against Carter at 2,192, winning all nine composite tests. The Actix entry uses mimalloc and LTO. At Latency-10K, Carter used 145 MiB against Actix at 300 MiB, while Actix used 26.6% CPU against 113.7% for Carter, about 4.3 times less. Carter is a Minimal API framework, so this benchmark is not a controller comparison.
-
 ## Building the application
 
 The entry point constructs an `HttpServer` factory. Each app wraps its routes with `server_header()` and calls `configure` to install services.
+
+<CodeSplitter>
+<template #left>
 
 ```rust
 HttpServer::new(|| {
@@ -235,6 +228,22 @@ HttpServer::new(|| {
 .run()
 .await
 ```
+
+</template>
+<template #right>
+
+```csharp
+var builder =
+  WebApplication.CreateBuilder(args);
+builder.Services.AddScoped<AppService>();
+builder.Services.AddControllers();
+var app = builder.Build();
+app.MapControllers();
+app.Run();
+```
+
+</template>
+</CodeSplitter>
 
 Inside `configure`, `web::Data::new(AppService)` supplies the service and `web::scope("/app")` groups four handlers. The OpenAPI route lives outside that scope.
 
@@ -257,15 +266,31 @@ The controller's increment action is a small string-returning example. It is not
 
 The candidate has an email validator and a range validator for years of experience. The handler calls `validate()` after JSON extraction, then responds with either 422 and an error body or 201 and a JSON response.
 
+<CodeSplitter>
+<template #left>
+
 ```rust
 if let Err(error) = candidate.validate() {
-    return HttpResponse::UnprocessableEntity().json(
-        ErrorResponse {
+    return HttpResponse::UnprocessableEntity()
+        .json(ErrorResponse {
             error: error.to_string(),
-        },
-    );
+        });
 }
 ```
+
+</template>
+<template #right>
+
+```csharp
+// Example with [ApiController]:
+public record Candidate(
+  [Required, EmailAddress] string Email,
+  [Range(0, 50)] int Yoe
+);
+```
+
+</template>
+</CodeSplitter>
 
 A malformed JSON body can fail during extraction, before this code runs. The sample does not persist a candidate or check for duplicate email addresses.
 
@@ -275,15 +300,36 @@ The controller sample is deliberately smaller. An ASP.NET controller can use Dat
 
 The route checks the header inside the handler. It returns 401 when `x-role` is absent, 403 when it has another value, and 200 with `Admin` when it is `admin`.
 
+<CodeSplitter>
+<template #left>
+
 ```rust
 match request.headers().get("x-role") {
-    None => HttpResponse::Unauthorized().finish(),
+    None => {
+        HttpResponse::Unauthorized().finish()
+    }
     Some(value) if value == "admin" => {
         HttpResponse::Ok().body("Admin")
     }
-    Some(_) => HttpResponse::Forbidden().finish(),
+    Some(_) => {
+        HttpResponse::Forbidden().finish()
+    }
 }
 ```
+
+</template>
+<template #right>
+
+```csharp
+// Illustrative controller action:
+var role = Request.Headers["x-role"];
+if (role.Count == 0) return Unauthorized();
+if (role != "admin") return StatusCode(403);
+return Ok("Admin");
+```
+
+</template>
+</CodeSplitter>
 
 This demonstrates branching, not authentication. A caller can set this header itself; a production authorization policy needs a trusted identity and should only trust proxy headers from a verified boundary.
 
@@ -293,12 +339,29 @@ Actix also offers route guards for deciding which route matches. A guard that re
 
 `server_header()` creates `DefaultHeaders` and the app wraps the entire application with it.
 
+<CodeSplitter>
+<template #left>
+
 ```rust
-pub fn server_header() -> actix_web::middleware::DefaultHeaders {
-    actix_web::middleware::DefaultHeaders::new()
+pub fn server_header() -> DefaultHeaders {
+    DefaultHeaders::new()
         .add(("x-server", "actix"))
 }
 ```
+
+</template>
+<template #right>
+
+```csharp
+app.Use(async (context, next) => {
+  context.Response.Headers["x-server"]
+    = "aspnet";
+  await next(context);
+});
+```
+
+</template>
+</CodeSplitter>
 
 The header reaches scoped routes, errors, and `/openapi.json`. This differs from the Axum candidate module, where the `X-Module` layer only wraps the candidate router.
 
@@ -308,15 +371,33 @@ Middleware order matters when one layer short-circuits or changes a response. Ch
 
 Each endpoint has a `utoipa::path` annotation. `ApiDoc` collects those paths and the serializable schema types; `/openapi.json` returns the document.
 
+<CodeSplitter>
+<template #left>
+
 ```rust
 #[derive(OpenApi)]
 #[openapi(
-    paths(root, increment, create_candidate, admin),
-    components(schemas(Candidate, CandidateResponse,
-        ErrorResponse, Increment))
+    paths(root, increment,
+          create_candidate, admin),
+    components(schemas(Candidate,
+        CandidateResponse, ErrorResponse,
+        Increment))
 )]
 pub struct ApiDoc;
 ```
+
+</template>
+<template #right>
+
+```csharp
+// Register before building the app:
+builder.Services.AddOpenApi();
+// Map after building the app:
+app.MapOpenApi();
+```
+
+</template>
+</CodeSplitter>
 
 The test checks that the document contains the GET operation for `/app/admin`. Add similar assertions for response codes when those are part of your public API.
 
@@ -324,22 +405,51 @@ The test checks that the document contains the GET operation for `/app/admin`. A
 
 `actix_web::test::init_service` initializes the same configured app in process. `TestRequest` creates a request and `call_service` sends it through the service stack.
 
+<CodeSplitter>
+<template #left>
+
 ```rust
 let app = test::init_service(
-    App::new().wrap(server_header()).configure(configure),
+    App::new()
+        .wrap(server_header())
+        .configure(configure),
 ).await;
 let request = test::TestRequest::get()
     .uri("/app/")
     .to_request();
-let response = test::call_service(&app, request).await;
+let response = test::call_service(&app, request)
+    .await;
 assert_eq!(response.status(), StatusCode::OK);
 ```
+
+</template>
+<template #right>
+
+```csharp
+// With Microsoft.AspNetCore.Mvc.Testing:
+using var factory =
+  new WebApplicationFactory<Program>();
+using var client = factory.CreateClient();
+var response = await client.GetAsync("/app/");
+Assert.Equal(HttpStatusCode.OK,
+  response.StatusCode);
+```
+
+</template>
+</CodeSplitter>
 
 The tests check the greeting, increment, validation, role responses, header, and OpenAPI document. They do not exercise a TCP listener or TLS termination.
 
 ASP.NET integration tests can create a test host and send requests with an `HttpClient`. Both approaches exercise more of the HTTP pipeline than calling a handler method directly.
 
-## HttpArena workload details
+## Performance (HttpArena)
+
+[![HttpArena Actix vs Carter](/assets/http-arena-actix-vs-carter.png)](https://http-arena.com/compare/all/#actix-vs-carter)
+
+On 2026-12-11 Actix scored 5,158 against Carter at 2,192, winning all nine composite tests. The Actix entry uses mimalloc and LTO. At Latency-10K, Carter used 145 MiB against Actix at 300 MiB, while Actix used 26.6% CPU against 113.7% for Carter, about 4.3 times less. Carter is a Minimal API framework, so this benchmark is not a controller comparison.
+
+
+### Workload details
 
 The 2026-12-11 HTTP/1.1 measurements below compare Actix with Carter, not the controller sample. The benchmark's Actix entry enables mimalloc and link-time optimization, so those build choices are part of the comparison.
 
@@ -368,15 +478,40 @@ Rust is especially appealing when predictable latency without GC pauses and comp
 
 The Actix Dockerfile compiles a release build in a Rust image, then copies the executable to Debian slim. It exposes port 3000.
 
+<CodeSplitter>
+<template #left>
+
 ```dockerfile
 FROM rust:1.100 AS build
 WORKDIR /app
 COPY . .
 RUN cargo build --release -p actix-app
 FROM debian:bookworm-slim
-COPY --from=build /app/target/release/actix-app /usr/local/bin/actix-app
+COPY --from=build \
+  /app/target/release/actix-app \
+  /usr/local/bin/actix-app
 EXPOSE 3000
 CMD ["actix-app"]
 ```
+
+</template>
+<template #right>
+
+```dockerfile
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
+WORKDIR /app
+COPY webapi-controllers.csproj ./
+RUN dotnet restore
+COPY . ./
+RUN dotnet publish -c Release \
+  -o /app/published-app
+FROM mcr.microsoft.com/dotnet/aspnet:11.0
+WORKDIR /app
+COPY --from=build /app/published-app ./
+ENTRYPOINT ["dotnet", "webapi-controllers.dll"]
+```
+
+</template>
+</CodeSplitter>
 
 The controller Dockerfile publishes with the .NET SDK and runs on the ASP.NET runtime image. A smaller runtime stage excludes the SDK, though actual image sizes depend on base image and build settings.

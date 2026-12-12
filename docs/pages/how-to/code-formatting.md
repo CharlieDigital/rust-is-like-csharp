@@ -48,22 +48,20 @@ static string Greet(string name) {
 
 The tools format the syntax of each language. They do not decide whether a greeting is correct or whether a function needs a test.
 
-## Configure Rustfmt
+## Configure Formatters and C# Style
 
-A `rustfmt.toml` at the project root can record stable options:
+A `rustfmt.toml` records Rust formatting options. `.editorconfig` records C# indentation and analyzer severity.
+
+<CodeSplitter>
+<template #left>
 
 ```toml
 edition = "2024"
 max_width = 100
 ```
 
-Cargo normally passes each package's edition to rustfmt. Pinning the toolchain makes its formatter version predictable, too. Some rustfmt options require nightly; check the [configuration reference](https://rust-lang.github.io/rustfmt/) before adding one.
-
-Run `cargo fmt --all -- --check` from the workspace root so every workspace package is checked. A developer can format a particular package while working with `cargo fmt -p package-name`.
-
-## Configure C# Style
-
-`.editorconfig` can describe indentation and analyzer severity:
+</template>
+<template #right>
 
 ```ini
 root = true
@@ -74,7 +72,12 @@ indent_size = 2
 dotnet_diagnostic.IDE0005.severity = warning
 ```
 
-Roslyn analyzers and editors consume these settings. CSharpier has its own formatting choices and does not follow every `dotnet format` rule. Choose one formatter for a file rather than making two tools fight over it.
+</template>
+</CodeSplitter>
+
+Cargo normally passes each package's edition to rustfmt. Some options require nightly; check the [configuration reference](https://rust-lang.github.io/rustfmt/). Run `cargo fmt --all -- --check` at the workspace root.
+
+Roslyn analyzers and editors consume `.editorconfig`. CSharpier has its own formatting choices and does not follow every `dotnet format` rule. Choose one formatter for each file.
 
 <CodeSplitter>
   <template #left>

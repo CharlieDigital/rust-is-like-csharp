@@ -93,6 +93,9 @@ A guard adds a condition after a pattern. `value if value > 7` matches only when
 
 Both languages consider arms in order. Put a broad case before a narrower one and the narrower case cannot be reached. Rust reports unreachable patterns; C# also diagnoses subsumed switch arms.
 
+<CodeSplitter>
+<template #left>
+
 ```rust
 let category = match 3 {
     1..=5 => "small",
@@ -100,18 +103,33 @@ let category = match 3 {
 };
 ```
 
+</template>
+<template #right>
+
+```csharp
+var category = 3 switch {
+  >= 1 and <= 5 => "small",
+  _ => "other"
+};
+```
+
+</template>
+</CodeSplitter>
+
 Use `_` when the remaining values really share behavior. For an enum that you own, spelling out every variant lets the compiler remind you to revisit the match when the enum grows.
 
 ## Destructuring Data
 
 Rust enum variants can carry data, so the pattern can extract it and decide what to do in one place:
 
+<CodeSplitter>
+<template #left>
+
 ```rust
 enum Reply {
     Found(String),
     Missing,
 }
-
 fn describe(reply: Reply) -> String {
     match reply {
         Reply::Found(name) => name,
@@ -119,6 +137,24 @@ fn describe(reply: Reply) -> String {
     }
 }
 ```
+
+</template>
+<template #right>
+
+```csharp
+abstract record Reply;
+record Found(string Name) : Reply;
+record Missing : Reply;
+static string Describe(Reply reply) =>
+  reply switch {
+    Found(var name) => name,
+    Missing => "unknown",
+    _ => throw new ArgumentException()
+  };
+```
+
+</template>
+</CodeSplitter>
 
 Matching an owned value can move its fields. Match `&reply` when the caller needs to keep it; bindings then borrow the contents. This distinction matters with `String`, even when the printed result looks the same.
 
@@ -128,6 +164,9 @@ C# property patterns and type patterns can extract information from objects too.
 
 Patterns compose. A tuple pattern can inspect two values without nesting a second match:
 
+<CodeSplitter>
+<template #left>
+
 ```rust
 let vehicle = match (passengers, bags) {
     (p, b) if p > 6 && b > 8 => "Minivan",
@@ -135,6 +174,20 @@ let vehicle = match (passengers, bags) {
     _ => "Car",
 };
 ```
+
+</template>
+<template #right>
+
+```csharp
+var vehicle = (passengers, bags) switch {
+  (> 6, > 8) => "Minivan",
+  (> 4, > 4) => "Suv",
+  _ => "Car"
+};
+```
+
+</template>
+</CodeSplitter>
 
 The guard can refer to both bindings. The first arm wins when both guards would pass. In C#, a tuple switch can use relational patterns such as `(> 6, > 8)`.
 
@@ -152,6 +205,9 @@ Try `6`, `7`, and a negative number too. The output shows which arm wins for eac
 
 `Option` and `Result` are enums, so the same exhaustiveness rules apply to missing values and errors:
 
+<CodeSplitter>
+<template #left>
+
 ```rust
 fn display(name: Option<&str>) -> &str {
     match name {
@@ -160,6 +216,24 @@ fn display(name: Option<&str>) -> &str {
     }
 }
 ```
+
+</template>
+<template #right>
+
+```csharp
+static string Display(string? name) =>
+  name switch {
+    string value => value,
+    null => "anonymous"
+  };
+```
+
+</template>
+</CodeSplitter>
+
+::: tip Idiomatic Rust: optional values
+Rust uses `Option` for a value that may be absent. C# uses a nullable reference here.
+:::
 
 This function returns a borrowed string slice. The returned value either borrows from the argument or refers to a string literal. The compiler checks that the borrow remains valid.
 

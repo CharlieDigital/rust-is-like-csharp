@@ -308,26 +308,10 @@ Use an explicit tag when you control both sides. It makes the payload's intent v
 
 ## Polymorphism in C#
 
-Here is the same C# declaration with shorter aliases. The attributes belong to `System.Text.Json.Serialization`.
-
-```csharp
-using Poly = System.Text.Json.Serialization
-  .JsonPolymorphicAttribute;
-using Derived = System.Text.Json.Serialization
-  .JsonDerivedTypeAttribute;
-
-[Poly(TypeDiscriminatorPropertyName = "type")]
-[Derived(typeof(Message), "Message")]
-[Derived(typeof(Score), "Score")]
-abstract record Event;
-record Message(string Text) : Event;
-record Score(int Value) : Event;
-```
-
-Aliases do not change behavior. They only keep the example readable. For a real API, verify the exact JSON in a round-trip test against the Rust representation, including casing and the declared type passed to the serializer.
+The internally tagged comparison above pairs the Serde enum with a C# class hierarchy. The C# attributes belong to `System.Text.Json.Serialization`. Verify the exact JSON in a round-trip test, including casing and the declared type passed to the serializer.
 
 ::: tip Idiomatic Rust: algebraic enums
-A C# inheritance hierarchy is one way to model different payload types. Rust's enum expresses a closed set directly, and `match` checks that callers cover the variants. For an open extension point, use a trait and an explicit registration or dispatch strategy instead.
+A C# inheritance hierarchy models different payload types. Rust's enum expresses a closed set directly, and `match` checks that callers cover the variants. For an open extension point, use a trait and an explicit registration or dispatch strategy instead.
 :::
 
 ## Source Generation in .NET

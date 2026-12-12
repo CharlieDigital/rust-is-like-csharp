@@ -249,14 +249,30 @@ The EF repository expresses the top-ten query with LINQ. It filters by email, pr
 
 The Rust app uses `query_as::<_, RunnerRaceResult>` with `FromRow`. SQLx prepares and executes the SQL at runtime, then decodes columns by name into the struct. A typo in the SQL, a schema mismatch, or an incompatible column can therefore surface when the query runs.
 
+<CodeSplitter>
+<template #left>
+
 ```rust
 let runners = sqlx::query_as::<_, Runner>(
-    "SELECT id, name, email, country FROM runners WHERE email = ?",
+    "SELECT id, name, email, country \
+     FROM runners WHERE email = ?",
 )
 .bind(email)
 .fetch_all(pool)
 .await?;
 ```
+
+</template>
+<template #right>
+
+```csharp
+var runners = await db.Runners
+  .Where(r => r.Email == email)
+  .ToListAsync();
+```
+
+</template>
+</CodeSplitter>
 
 The `?` is a SQLite parameter. SQLx sends the value separately; do not interpolate untrusted strings into SQL. PostgreSQL uses numbered placeholders such as `$1` instead.
 
@@ -281,10 +297,14 @@ SeaORM's generated entity definitions describe models, columns, and relations. I
 
 A small SeaORM entity looks like this:
 
+<CodeSplitter>
+<template #left>
+
 ```rust
 use sea_orm::entity::prelude::*;
 
-#[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
+#[derive(Clone, Debug, PartialEq,
+    DeriveEntityModel)]
 #[sea_orm(table_name = "runners")]
 pub struct Model {
     #[sea_orm(primary_key)]
@@ -292,13 +312,30 @@ pub struct Model {
     pub name: String,
     pub email: String,
 }
-
-#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#[derive(Copy, Clone, Debug, EnumIter,
+    DeriveRelation)]
 pub enum Relation {}
 impl ActiveModelBehavior for ActiveModel {}
 ```
 
-This standalone model omits the companion app's country column and relationships for brevity. A real entity should match its database schema and declare the relations it uses.
+</template>
+<template #right>
+
+```csharp
+public class Runner {
+  public int Id { get; set; }
+  public required string Name { get; set; }
+  public required string Email { get; set; }
+}
+```
+
+</template>
+</CodeSplitter>
+
+These models omit the companion app's country column and relationships for brevity. A real entity should match its database schema and declare the relations it uses.
+
+<CodeSplitter>
+<template #left>
 
 ```rust
 let runner = runner::Entity::find()
@@ -306,6 +343,17 @@ let runner = runner::Entity::find()
     .one(&db)
     .await?;
 ```
+
+</template>
+<template #right>
+
+```csharp
+var runner = await db.Runners
+  .FirstOrDefaultAsync(r => r.Email == email);
+```
+
+</template>
+</CodeSplitter>
 
 The result is an `Option`: no matching row is a normal case. SeaORM and EF Core differ in tracking and update APIs, so a direct line-for-line conversion can hide important lifetime and persistence choices.
 
@@ -315,19 +363,42 @@ An EF `DbContext` tracks changes to entities. `SaveChangesAsync()` writes those 
 
 SQLx does not keep an EF-style change tracker. Execute each statement explicitly. In the sample, `seed` begins a transaction, executes three `INSERT OR IGNORE` statements through `&mut *tx`, and commits.
 
+<CodeSplitter>
+<template #left>
+
 ```rust
 let mut tx = pool.begin().await?;
-sqlx::query("INSERT OR IGNORE INTO runners VALUES (?, ?, ?, ?)")
-    .bind(3_i64)
-    .bind("Didi Cheng")
-    .bind("didi@example.com")
-    .bind("US")
-    .execute(&mut *tx)
-    .await?;
+sqlx::query(
+    "INSERT INTO runners \
+     (name, email, country) VALUES (?, ?, ?)",
+)
+.bind("Didi Cheng")
+.bind("didi@example.com")
+.bind("US")
+.execute(&mut *tx)
+.await?;
 tx.commit().await?;
 ```
 
-A failed statement returns an error via `?`. An uncommitted transaction rolls back when dropped. SQLite's `INSERT OR IGNORE` is useful for the sample's repeatable seed; it is not portable SQL for every database.
+</template>
+<template #right>
+
+```csharp
+await using var tx =
+  await db.Database.BeginTransactionAsync();
+db.Runners.Add(new Runner {
+  Name = "Didi Cheng",
+  Email = "didi@example.com",
+  Country = "US"
+});
+await db.SaveChangesAsync();
+await tx.CommitAsync();
+```
+
+</template>
+</CodeSplitter>
+
+A failed statement returns an error via `?`. An uncommitted transaction rolls back when dropped. The insert shown here does not use the sample's SQLite-specific `INSERT OR IGNORE`.
 
 ## Schema changes
 

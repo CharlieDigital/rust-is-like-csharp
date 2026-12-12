@@ -75,11 +75,27 @@ NuGet can also produce a lock file when configured. A project reference or versi
 
 A Cargo workspace groups packages under one root manifest. Members share a lock file and output directory by default. Each member remains a package with its own manifest.
 
+<CodeSplitter>
+<template #left>
+
 ```toml
 [workspace]
 members = ["app", "core"]
 resolver = "3"
 ```
+
+</template>
+<template #right>
+
+```xml
+<Solution>
+  <Project Path="app/app.csproj" />
+  <Project Path="core/core.csproj" />
+</Solution>
+```
+
+</template>
+</CodeSplitter>
 
 A `.slnx` solution groups .NET projects for tools and builds. It does not itself turn those projects into a single assembly. References between projects still belong in their project files.
 
@@ -131,10 +147,26 @@ A workspace member can depend on another member by path.
 The dependent package still declares that dependency in its own manifest.
 A workspace membership alone does not create a dependency edge.
 
+<CodeSplitter>
+<template #left>
+
 ```toml
 [dependencies]
 core_lib = { path = "../core_lib" }
 ```
+
+</template>
+<template #right>
+
+```xml
+<ItemGroup>
+  <ProjectReference
+    Include="../core_lib/core_lib.csproj" />
+</ItemGroup>
+```
+
+</template>
+</CodeSplitter>
 
 The .NET equivalent is a project reference.
 Building the consuming project builds referenced projects as needed.
