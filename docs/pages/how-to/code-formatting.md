@@ -1,0 +1,182 @@
+# How Do I Set up Formatters & Linters?
+
+I want formatting to disappear from code review. I also want a fast warning when a change introduces a suspicious pattern. Rust and C# give us separate tools for those jobs.
+
+## Format on the Command Line
+
+Rust's formatter is `rustfmt`, normally invoked through Cargo:
+
+```shell
+cargo fmt --all
+cargo fmt --all -- --check
+```
+
+The first command writes formatted files in the workspace. The second reports differences and exits unsuccessfully if formatting would change anything. I use the check in CI.
+
+For C#, install [CSharpier](https://csharpier.com/docs/CLI) as a local .NET tool and restore the manifest on each machine:
+
+```shell
+dotnet new tool-manifest
+dotnet tool install csharpier
+dotnet tool restore
+dotnet csharpier format .
+dotnet csharpier check .
+```
+
+Commit the tool manifest so the team uses the same version. The format command changes files; check is suited to CI.
+
+<CodeSplitter>
+  <template #left>
+
+```rust{1}
+fn greet(name: &str) -> String {
+    format!("Hello, {name}")
+}
+```
+
+  </template>
+  <template #right>
+
+```csharp{1}
+static string Greet(string name) {
+  return $"Hello, {name}";
+}
+```
+
+  </template>
+</CodeSplitter>
+
+The tools format the syntax of each language. They do not decide whether a greeting is correct or whether a function needs a test.
+
+## Configure Rustfmt
+
+A `rustfmt.toml` at the project root can record stable options:
+
+```toml
+edition = "2024"
+max_width = 100
+```
+
+Cargo normally passes each package's edition to rustfmt. Pinning the toolchain makes its formatter version predictable, too. Some rustfmt options require nightly; check the [configuration reference](https://rust-lang.github.io/rustfmt/) before adding one.
+
+Run `cargo fmt --all -- --check` from the workspace root so every workspace package is checked. A developer can format a particular package while working with `cargo fmt -p package-name`.
+
+## Configure C# Style
+
+`.editorconfig` can describe indentation and analyzer severity:
+
+```ini
+root = true
+
+[*.cs]
+indent_style = space
+indent_size = 2
+dotnet_diagnostic.IDE0005.severity = warning
+```
+
+Roslyn analyzers and editors consume these settings. CSharpier has its own formatting choices and does not follow every `dotnet format` rule. Choose one formatter for a file rather than making two tools fight over it.
+
+<CodeSplitter>
+  <template #left>
+
+```rust
+let names = ["Ada", "Alan"];
+for name in names {
+    println!("{name}");
+}
+```
+
+  </template>
+  <template #right>
+
+```csharp
+string[] names = ["Ada", "Alan"];
+foreach (var name in names) {
+  Console.WriteLine(name);
+}
+```
+
+  </template>
+</CodeSplitter>
+
+Both examples have a loop, but their formatters apply their own language conventions. Review the result before making a style setting a team rule.
+
+## Run Clippy
+
+Clippy checks Rust code for common mistakes and patterns worth reconsidering:
+
+```shell
+cargo clippy --workspace --all-targets -- -D warnings
+```
+
+`--workspace` includes workspace members. `--all-targets` includes targets such as tests and examples. The final `-D warnings` makes warnings fail the command, including compiler warnings.
+
+Start without treating all warnings as errors if a legacy project has a long backlog. Fix or explain individual warnings before making the stricter command a shared gate.
+
+A workspace can declare lint policy in its root manifest:
+
+```toml
+[workspace.lints.clippy]
+unwrap_used = "warn"
+```
+
+Each member that should inherit that policy opts in:
+
+```toml
+[lints]
+workspace = true
+```
+
+A lint is guidance, not proof of a bug. A narrowly scoped `#[allow(clippy::...)]` with a reason is easier to review than a broad suppression.
+
+## Roslyn Analyzers
+
+The C# compiler and Roslyn analyzers report diagnostics during a build. A project can request style analysis and treat warnings as errors:
+
+```xml
+<PropertyGroup>
+  <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+</PropertyGroup>
+```
+
+These switches affect build diagnostics, not only formatting. Configure the rules that matter to the project in `.editorconfig`, and review warnings before making the build strict. See [Microsoft's analyzer configuration](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/configuration-options).
+
+<CodeSplitter>
+  <template #left>
+
+```rust
+fn length(name: &str) -> usize {
+    name.len()
+}
+```
+
+  </template>
+  <template #right>
+
+```csharp
+static int Length(string name) {
+  return name.Length;
+}
+```
+
+  </template>
+</CodeSplitter>
+
+The Rust function returns a UTF-8 byte count. The C# function returns a count of UTF-16 code units. Neither formatter nor linter can infer that the intended requirement was a count of user-visible characters.
+
+## Editor and CI
+
+Install rust-analyzer in your editor for diagnostics and completion, then enable format on save using rustfmt. Use the CSharpier editor integration for C# files. Editor settings help locally; CI catches changes made with another editor or script.
+
+This repository names its checks with `mise`:
+
+```shell
+mise run rs:fmt
+mise run rs:clippy
+mise run cs:build
+```
+
+The Rust format task runs the check form, not the command that rewrites files. The Clippy task uses the workspace and all targets. Run tests separately with `mise run rs:test`; linting does not exercise behavior.
+
+Pin tool versions through the project's toolchain configuration and keep CI aligned. Run the same checks before opening a review, especially after changing code generated by a tool.

@@ -1,0 +1,60 @@
+[tools]
+dotnet = "11"
+rust = "1.100"
+node = "24"
+yarn = "4.19.0"
+
+[tasks."docs:install"]
+description = "Install VitePress docs dependencies"
+run = "yarn --cwd docs install"
+
+[tasks."docs:dev"]
+description = "Run VitePress local dev server"
+run = "yarn --cwd docs docs:dev"
+
+[tasks."docs:build"]
+description = "Build VitePress production site"
+run = "yarn --cwd docs docs:build"
+
+[tasks."rs:fmt"]
+description = "Check Rust formatting with rustfmt"
+run = "cargo fmt --all -- --check"
+
+[tasks."rs:clippy"]
+description = "Lint all Rust crates and examples with Clippy"
+run = "cargo clippy --workspace --all-targets -- -D warnings"
+
+[tasks."rs:test"]
+description = "Run Rust unit and integration tests across the workspace"
+run = "cargo test --workspace"
+
+[tasks."rs:examples"]
+description = "Run every standalone Rust guide example under src/rust/guide-examples/examples"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+for file in $(find src/rust/guide-examples/examples -type f -name '*.rs' | sort); do
+  name=$(basename "$file" .rs)
+  echo "Running example $name"
+  cargo run -q -p guide-examples --example "$name"
+done
+'''
+
+[tasks."cs:build"]
+description = "Build all C# solution projects"
+run = "dotnet build rust-is-like-csharp.slnx"
+
+[tasks."cs:fileapps"]
+description = "Run every C# file-based app under src/csharp/fileapps"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+while IFS= read -r file; do
+  echo "Running $file"
+  dotnet run "$file"
+done < <(find src/csharp/fileapps -type f -name '*.cs' | sort)
+'''
+
+[tasks.verify]
+description = "Run all Rust, C#, and VitePress verification checks"
+depends = ["rs:fmt", "rs:clippy", "rs:test", "rs:examples", "cs:build", "cs:fileapps", "docs:build"]

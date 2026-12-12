@@ -1,0 +1,42 @@
+name: Verify Rust
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup mise
+        uses: jdx/mise-action@v5.3.0
+      - name: Cache Cargo registry & target
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Run tests
+        run: cargo test --workspace
+      - name: Run standalone guide examples
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in $(find src/rust/guide-examples/examples -type f -name '*.rs' | sort); do
+            name=$(basename "$file" .rs)
+            echo "Running example $name"
+            cargo run -q -p guide-examples --example "$name"
+          done

@@ -1,0 +1,13 @@
+[workspace]
+resolver = "3"
+members = [
+    "src/rust/guide-examples",
+    "src/rust/testing-example",
+    "src/rust/axum-app",
+    "src/rust/actix-app",
+    "src/rust/sqlx-api",
+]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
